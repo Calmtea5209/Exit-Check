@@ -53,7 +53,7 @@ async function Scan({ owner }: { owner: string }) {
   const summary = summarize(scan.positions, scan.solUsd);
   return (
     <div className="flex flex-col gap-5">
-      <SummaryCard owner={owner} summary={summary} solUsd={scan.solUsd} />
+      <SummaryCard owner={owner} summary={summary} solUsd={scan.solUsd} overCap={scan.omitted.overCap} />
       {summary.unsellable > 0 && <UnsellableCallout summary={summary} />}
       <PositionList scan={scan} />
     </div>
@@ -82,7 +82,17 @@ function OwnerLine({ owner }: { owner: string }) {
   );
 }
 
-function SummaryCard({ owner, summary: s, solUsd }: { owner: string; summary: WalletSummary; solUsd: number | null }) {
+function SummaryCard({
+  owner,
+  summary: s,
+  solUsd,
+  overCap,
+}: {
+  owner: string;
+  summary: WalletSummary;
+  solUsd: number | null;
+  overCap: number; // positions past the pricing cap, not in `s`
+}) {
   return (
     <Card>
       <OwnerLine owner={owner} />
@@ -114,9 +124,21 @@ function SummaryCard({ owner, summary: s, solUsd }: { owner: string; summary: Wa
           )}
         </div>
         <dl className="grid grid-cols-2 gap-2.5">
-          <Tile label="Positions" value={count(s.positions)} />
-          <Tile label="CoinGecko value, all" value={usd(s.valueUsd)} />
-          {solUsd !== null && <p className="col-span-2 text-xs text-muted">SOL priced at {usd(solUsd)} by Jupiter.</p>}
+          {overCap > 0 ? (
+            <>
+              <Tile label="Positions checked" value={`${count(s.positions)} of ${count(s.positions + overCap)}`} />
+              <Tile label={`CoinGecko value, those ${count(s.positions)}`} value={usd(s.valueUsd)} />
+            </>
+          ) : (
+            <>
+              <Tile label="Positions" value={count(s.positions)} />
+              <Tile label="CoinGecko value, all" value={usd(s.valueUsd)} />
+            </>
+          )}
+          <p className="col-span-2 text-xs text-muted">
+            {overCap > 0 && `Only the first ${count(s.positions)} tokens the node lists are checked, so larger positions may be missing. `}
+            {solUsd !== null && `SOL priced at ${usd(solUsd)} by Jupiter.`}
+          </p>
         </dl>
       </div>
     </Card>
