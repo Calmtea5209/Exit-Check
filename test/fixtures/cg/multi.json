@@ -1,0 +1,103 @@
+{
+ "data": [
+  {
+   "id": "solana_9TgEPgYkzwYHfm4fE7wuuYCqg5pAtKnb1dpq9pLgPCZZ",
+   "type": "token",
+   "attributes": {
+    "address": "9TgEPgYkzwYHfm4fE7wuuYCqg5pAtKnb1dpq9pLgPCZZ",
+    "name": "Teneo Protocol",
+    "symbol": "TENEO",
+    "decimals": 6,
+    "image_url": "https://assets.geckoterminal.com/nqupfn2wxd48s6736m3vkjbeblq5",
+    "coingecko_coin_id": null,
+    "total_supply": "100000000000000000.0",
+    "normalized_total_supply": "100000000000.0",
+    "price_usd": "0.000003010823689",
+    "fdv_usd": "301082.368899915",
+    "total_reserve_in_usd": "29661.82793494930805639616554644",
+    "volume_usd": {
+     "h24": "8307725.99185011"
+    },
+    "market_cap_usd": null,
+    "launchpad_details": {
+     "graduation_percentage": 100,
+     "completed": true,
+     "completed_at": "2026-12-12T09:00:53.000Z",
+     "migrated_destination_pool_address": "9NNEQVXWyDGd3btVzX4cb3yDatdGGdVhZCpC9E8SzAxS"
+    }
+   },
+   "relationships": {
+    "top_pools": {
+     "data": [
+      {
+       "id": "solana_2drKgCaA216TyGHDqRMLQ9cKmw7q8BEUeUTPyKqhZScJ",
+       "type": "pool"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "solana_JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "type": "token",
+   "attributes": {
+    "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "name": "Jupiter",
+    "symbol": "JUP",
+    "decimals": 6,
+    "image_url": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489",
+    "coingecko_coin_id": "jupiter-exchange-solana",
+    "total_supply": "6861485326006476.0",
+    "normalized_total_supply": "6861485326.00648",
+    "price_usd": "0.2083954969",
+    "fdv_usd": "1429902643.74772",
+    "total_reserve_in_usd": "2869897.78431118026837568495593639095070925825576922695509953548586869496581946915279866691065",
+    "volume_usd": {
+     "h24": "3107940.63587363"
+    },
+    "market_cap_usd": "691741594.62437"
+   },
+   "relationships": {
+    "top_pools": {
+     "data": [
+      {
+       "id": "solana_C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+       "type": "pool"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "solana_CKfatsPMUf8SkiURsDXs7eK6GWb4Jsd6UDbs7twMCWxo",
+   "type": "token",
+   "attributes": {
+    "address": "CKfatsPMUf8SkiURsDXs7eK6GWb4Jsd6UDbs7twMCWxo",
+    "name": "BonkEarn",
+    "symbol": "BERN",
+    "decimals": 5,
+    "image_url": "https://coin-images.coingecko.com/coins/images/32946/large/bonkearn.jpeg?1699927347",
+    "coingecko_coin_id": "bonkearn",
+    "total_supply": "94287127093916.0",
+    "normalized_total_supply": "942871270.93916",
+    "price_usd": "0.0006303958209",
+    "fdv_usd": "594382.108805971",
+    "total_reserve_in_usd": "113614.9606082343450291633291822716005710682670961210678905165818505168379071468024995219588248186437966895169144",
+    "volume_usd": {
+     "h24": "50.6649751331"
+    },
+    "market_cap_usd": "594382.108805971"
+   },
+   "relationships": {
+    "top_pools": {
+     "data": [
+      {
+       "id": "solana_Ebbpz3PWLaQxj2oyK967RgEPbcPypjQCoZ3tpB4fwLsk",
+       "type": "pool"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

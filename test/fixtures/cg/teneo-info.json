@@ -1,0 +1,60 @@
+{
+ "data": {
+  "id": "solana_9TgEPgYkzwYHfm4fE7wuuYCqg5pAtKnb1dpq9pLgPCZZ",
+  "type": "token",
+  "attributes": {
+   "address": "9TgEPgYkzwYHfm4fE7wuuYCqg5pAtKnb1dpq9pLgPCZZ",
+   "name": "Teneo Protocol",
+   "symbol": "TENEO",
+   "decimals": 6,
+   "image_url": "https://assets.geckoterminal.com/nqupfn2wxd48s6736m3vkjbeblq5",
+   "image": {
+    "thumb": "https://assets.geckoterminal.com/5ovx1wud8dzdougws0oixaaqgb27",
+    "small": "https://assets.geckoterminal.com/fs9nzsndwpb5sjrp17w4qikq5ivw",
+    "large": "https://assets.geckoterminal.com/nqupfn2wxd48s6736m3vkjbeblq5"
+   },
+   "banner_image_url": null,
+   "coingecko_coin_id": null,
+   "websites": [],
+   "discord_url": null,
+   "farcaster_url": null,
+   "zora_url": null,
+   "telegram_handle": null,
+   "twitter_handle": "teneo_protocol",
+   "description": "Teneo Protocol",
+   "gt_score": 30.909090909090903,
+   "gt_score_details": {
+    "pool": 65.714,
+    "transaction": 100,
+    "creation": 0,
+    "info": 40,
+    "holders": 47.5
+   },
+   "gt_verified": false,
+   "categories": [],
+   "gt_category_ids": [],
+   "holders": {
+    "count": 4474,
+    "distribution_percentage": {
+     "top_10": "54.3311",
+     "11_20": "17.507",
+     "21_40": "17.3072",
+     "rest": "10.8547"
+    },
+    "last_updated": "2026-12-13T06:32:39Z"
+   },
+   "mint_authority": "no",
+   "freeze_authority": "no",
+   "is_honeypot": "unknown",
+   "is_nsfw": false,
+   "developer_address": "3CHLscbU5h1jHjJshvNuXoZd8fNtBLk2XpZSrt5kCTry",
+   "developer_holding_percentage": "0.16",
+   "launchpad_details": {
+    "graduation_percentage": 100,
+    "completed": true,
+    "completed_at": "2026-12-12T09:00:53.000Z",
+    "migrated_destination_pool_address": "9NNEQVXWyDGd3btVzX4cb3yDatdGGdVhZCpC9E8SzAxS"
+   }
+  }
+ }
+}
