@@ -6,6 +6,7 @@ type SellSimGap = Extract<SellSim, { kind: "unavailable" }>["reason"];
 // Why a mainnet simulation did not run, in words. None of these is about
 // the token itself, so the UI shows them in grey, never red.
 export const SIM_GAP_TEXT: Record<TokenSimGap | SellSimGap, string> = {
+  is_sol: "Every simulated sell here pays out in SOL, so SOL itself has nothing to sell into. The quotes above sell it for USDC.",
   coingecko_error: "CoinGecko's recent trades didn't load, so there was no holder to simulate.",
   no_pool: "CoinGecko lists no pool, so there was no holder to simulate.",
   no_recent_buyers: "Nobody bought this token recently, so there was no holder to simulate.",

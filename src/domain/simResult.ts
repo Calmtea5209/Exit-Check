@@ -98,6 +98,7 @@ export type TokenSim =
   | { kind: "unavailable"; reason: TokenSimGap; message: string };
 
 export type TokenSimGap =
+  | "is_sol" // every simulated sell pays out in SOL, so SOL has nothing to sell into
   | "coingecko_error" // pools or trades could not be read
   | "no_pool"
   | "no_recent_buyers"

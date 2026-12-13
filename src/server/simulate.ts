@@ -104,6 +104,7 @@ export function createSimulator({ rpc, swap, quote, cg, now = Date.now }: SimDep
   // A real recent buyer selling about `usd` worth, so the page can say
   // "a real holder selling $X". Tries the next holder if one has no SOL.
   async function simulateForToken(mint: Mint, usd: number): Promise<TokenSim> {
+    if (mint === SOL_MINT) return gap("is_sol", "SOL is what a simulated sell pays out in");
     const [holders, sizing] = await Promise.all([recentHolders(mint), midSizing(mint, usd)]);
     if (!Array.isArray(holders)) return holders;
     if ("kind" in sizing) return sizing;

@@ -7,7 +7,7 @@ import teneoProbe from "../../test/fixtures/jup/teneo-probe.json";
 import teneoSell from "../../test/fixtures/jup/teneo-sell.json";
 import type { Mint, TokenSnapshot } from "@/domain/types";
 import { quoteExit, toExitCheck } from "./exitCheck";
-import { createJupiterClient } from "./jupiter";
+import { createJupiterClient, type QuoteResult, SOL_MINT } from "./jupiter";
 import { clean } from "../../test/snapshot";
 
 const TENEO = "9TgEPgYkzwYHfm4fE7wuuYCqg5pAtKnb1dpq9pLgPCZZ" as Mint;
@@ -80,4 +80,19 @@ describe("exit check from Jupiter quotes", () => {
       expect((await checkTeneo(jupiter)).kind).toBe("quote_error");
     },
   );
+
+  it("prices SOL itself against USDC, since Jupiter refuses a SOL→SOL swap", async () => {
+    const asked: string[] = [];
+    // A deep market at $58 a SOL, losing 0.05% on each swap.
+    const quote = async (inMint: string, outMint: string, amountRaw: bigint): Promise<QuoteResult> => {
+      asked.push(`${inMint === SOL_MINT ? "SOL" : "USDC"}→${outMint === SOL_MINT ? "SOL" : "USDC"}`);
+      if (inMint === outMint) return { kind: "quote_error", message: "CIRCULAR_ARBITRAGE_IS_DISABLED" };
+      const out = inMint === SOL_MINT ? (amountRaw * BigInt(58)) / BigInt(1000) : (amountRaw * BigInt(1000)) / BigInt(58);
+      return { kind: "ok", quote: { inAmount: amountRaw, outAmount: (out * BigInt(9995)) / BigInt(10000), priceImpactPct: 0, route: [] } };
+    };
+    const check = toExitCheck(10_000, await quoteExit(SOL_MINT as Mint, 10_000, quote), null);
+    expect(asked).toEqual(["SOL→USDC", "USDC→SOL", "USDC→SOL", "SOL→USDC"]);
+    expect(check).toMatchObject({ kind: "ok", verdict: "green" });
+    if (check.kind === "ok") expect(check.exitImpact).toBeLessThan(0.001);
+  });
 });

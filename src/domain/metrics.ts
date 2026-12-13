@@ -7,6 +7,7 @@ export type Leg = { inAmount: bigint; outAmount: bigint };
 // lamports per `tokens` raw units of the token. Both are positive.
 export type Price = { lamports: bigint; tokens: bigint };
 
+// Legs are in SOL, or in USDC when the token is SOL. The ratios are unit-free.
 export type ExitLegs = {
   probe: Leg; // small SOL→token buy (~$10) that defines mid
   buy: Leg; // SOL→token at the user's size

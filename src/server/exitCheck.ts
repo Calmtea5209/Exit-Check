@@ -13,6 +13,7 @@ import {
 const PROBE_USD = 10;
 const ONE_SOL = BigInt(1_000_000_000);
 const ZERO = BigInt(0);
+const USDC_UNITS = 1e6;
 
 type QuoteFn = (inMint: string, outMint: string, amountRaw: bigint) => Promise<QuoteResult>;
 
@@ -22,7 +23,8 @@ export type ExitQuotes =
   | { kind: "quote_error"; message: string };
 
 // Four quotes: SOL/USD, a ~$10 probe buy for mid, the usd-sized buy, and
-// the sell of every token that buy returned.
+// the sell of every token that buy returned. Every token is bought and sold
+// for SOL, except SOL itself, which trades against USDC.
 export async function quoteExit(
   mint: Mint,
   usd: number,
@@ -34,28 +36,28 @@ export async function quoteExit(
   }
   if (sol.kind === "quote_error") return sol;
 
-  const probeLamports = lamportsForUsd(PROBE_USD, sol.quote);
-  const buyLamports = lamportsForUsd(usd, sol.quote);
-  if (!probeLamports || !buyLamports) {
-    return { kind: "quote_error", message: `$${usd} rounds to zero lamports` };
+  const base = mint === SOL_MINT ? USDC_MINT : SOL_MINT;
+  const spend = (amount: number) =>
+    base === USDC_MINT ? BigInt(Math.round(amount * USDC_UNITS)) : lamportsForUsd(amount, sol.quote);
+  const probeIn = spend(PROBE_USD);
+  const buyIn = spend(usd);
+  if (!probeIn || !buyIn) {
+    return { kind: "quote_error", message: `$${usd} rounds to zero` };
   }
 
-  const [probe, buy] = await Promise.all([
-    quote(SOL_MINT, mint, probeLamports),
-    quote(SOL_MINT, mint, buyLamports),
-  ]);
+  const [probe, buy] = await Promise.all([quote(base, mint, probeIn), quote(base, mint, buyIn)]);
   if (probe.kind !== "ok") return failure("probe", probe);
   if (buy.kind !== "ok") return failure("buy", buy);
   if (buy.quote.outAmount === ZERO) {
     return { kind: "quote_error", message: "buy returned zero tokens" };
   }
 
-  const sell = await quote(mint, SOL_MINT, buy.quote.outAmount);
+  const sell = await quote(mint, base, buy.quote.outAmount);
   if (sell.kind !== "ok") return failure("sell", sell);
 
   return {
     kind: "ok",
-    solUsd: Number(sol.quote.outAmount) / 1e6, // USDC for exactly one SOL
+    solUsd: Number(sol.quote.outAmount) / USDC_UNITS, // USDC for exactly one SOL
     legs: { probe: probe.quote, buy: buy.quote, sell: sell.quote },
   };
 }

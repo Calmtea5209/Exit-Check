@@ -18,6 +18,7 @@ import tokenAccountsEmpty from "../../test/fixtures/sim/token-accounts-empty.jso
 import tokenAccountsHolder from "../../test/fixtures/sim/token-accounts-holder.json";
 import { poolsResponse, tradesResponse } from "@/domain/coingecko-schema";
 import type { Mint } from "@/domain/types";
+import { WSOL_MINT } from "@/domain/simResult";
 import { createJupiterClient, createSwapClient, type Transport } from "./jupiter";
 import { createRpcClient } from "./rpc";
 import { createSimulator } from "./simulate";
@@ -240,6 +241,13 @@ describe("simulateSell classification", () => {
 });
 
 describe("simulateForToken owner selection", () => {
+  it("does not simulate SOL itself, since every simulated sell pays out in SOL", async () => {
+    const h = harness();
+    const result = await h.simulateForToken(WSOL_MINT as Mint, 100);
+    expect(result).toMatchObject({ kind: "unavailable", reason: "is_sol" });
+    expect(h.balanceReads()).toEqual([]);
+  });
+
   it("simulates the recent buyer holding the most, selling about $usd", async () => {
     const h = harness({
       balances: { [BUYERS[0]]: ok(accountsHolding(BigInt(5))), [HOLDER]: ok(tokenAccountsHolder) },
