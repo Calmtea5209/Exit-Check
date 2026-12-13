@@ -11,6 +11,7 @@ import {
 } from "./jupiter";
 
 const PROBE_USD = 10;
+const PROBE_SHARE = 10; // the probe is at most a tenth of the trade
 const ONE_SOL = BigInt(1_000_000_000);
 const ZERO = BigInt(0);
 const USDC_UNITS = 1e6;
@@ -22,7 +23,7 @@ export type ExitQuotes =
   | { kind: "no_route"; leg: keyof ExitLegs; code: NoRouteCode }
   | { kind: "quote_error"; message: string };
 
-// Four quotes: SOL/USD, a ~$10 probe buy for mid, the usd-sized buy, and
+// Four quotes: SOL/USD, a probe buy for mid (~$10, or a tenth of a smaller trade), the usd-sized buy, and
 // the sell of every token that buy returned. Every token is bought and sold
 // for SOL, except SOL itself, which trades against USDC.
 export async function quoteExit(
@@ -39,7 +40,9 @@ export async function quoteExit(
   const base = mint === SOL_MINT ? USDC_MINT : SOL_MINT;
   const spend = (amount: number) =>
     base === USDC_MINT ? BigInt(Math.round(amount * USDC_UNITS)) : lamportsForUsd(amount, sol.quote);
-  const probeIn = spend(PROBE_USD);
+  // A probe as large as the trade would move a small pool as much as the
+  // trade does, and set mid at a worse price than the pool's.
+  const probeIn = spend(Math.min(PROBE_USD, usd / PROBE_SHARE));
   const buyIn = spend(usd);
   if (!probeIn || !buyIn) {
     return { kind: "quote_error", message: `$${usd} rounds to zero` };

@@ -95,4 +95,15 @@ describe("exit check from Jupiter quotes", () => {
     expect(check).toMatchObject({ kind: "ok", verdict: "green" });
     if (check.kind === "ok") expect(check.exitImpact).toBeLessThan(0.001);
   });
+
+  it("keeps the probe well below a trade smaller than $10, so it doesn't set a worse mid", async () => {
+    const buys: bigint[] = []; // SOL spent on TENEO: the probe, then the buy
+    const quote = async (inMint: string, outMint: string, amountRaw: bigint): Promise<QuoteResult> => {
+      if (outMint === TENEO) buys.push(amountRaw);
+      return { kind: "ok", quote: { inAmount: amountRaw, outAmount: amountRaw, priceImpactPct: 0, route: [] } };
+    };
+    await quoteExit(TENEO, 2, quote);
+    const [probe, buy] = buys;
+    expect(probe * BigInt(5) <= buy).toBe(true);
+  });
 });
