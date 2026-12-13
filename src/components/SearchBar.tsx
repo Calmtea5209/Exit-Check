@@ -47,7 +47,7 @@ export function SearchBar({
       </div>
       <button
         type="submit"
-        className={`radius-pill shrink-0 bg-brand font-bold text-ink hover:bg-ink hover:text-card ${
+        className={`radius-pill shrink-0 bg-brand font-bold text-card hover:bg-ink hover:text-card ${
           hero ? "px-6 py-3 text-[15px]" : "px-[18px] py-2.5 text-sm"
         }`}
       >

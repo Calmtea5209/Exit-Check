@@ -85,7 +85,7 @@ export function MarketCard({
           href={`https://jup.ag/swap/SOL-${mint}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="radius-control bg-ink px-[18px] py-3 text-center text-sm font-bold whitespace-nowrap text-card hover:bg-brand hover:text-ink"
+          className="radius-control bg-ink px-[18px] py-3 text-center text-sm font-bold whitespace-nowrap text-card hover:bg-brand hover:text-card"
         >
           Open in Jupiter
         </a>

@@ -39,7 +39,7 @@ export default function Home() {
           ))}
           <Link
             href={`/w/${EXAMPLE_WALLET}`}
-            className="radius-pill bg-brand-soft px-4 py-2 font-bold text-brand-ink shadow-bar hover:bg-brand hover:text-ink"
+            className="radius-pill bg-brand-soft px-4 py-2 font-bold text-brand-ink shadow-bar hover:bg-brand hover:text-card"
           >
             Check a wallet
           </Link>
@@ -79,7 +79,7 @@ function CaseStudy() {
         </p>
         <Link
           href={`/w/${EXAMPLE_WALLET}`}
-          className="radius-control shrink-0 bg-brand px-5 py-3 text-center text-[15px] font-bold text-ink hover:bg-ink hover:text-card"
+          className="radius-control shrink-0 bg-brand px-5 py-3 text-center text-[15px] font-bold text-card hover:bg-ink hover:text-card"
         >
           See this wallet live
         </Link>
