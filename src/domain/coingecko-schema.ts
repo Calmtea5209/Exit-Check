@@ -121,6 +121,7 @@ export const tokensMultiResponse = z
           decimals: z.number().int(),
           image_url: textOrNull,
           price_usd: numericOrNull,
+          total_reserve_in_usd: numericOrNull,
         }),
       }),
     ),
@@ -133,6 +134,7 @@ export const tokensMultiResponse = z
       decimals: a.decimals,
       imageUrl: a.image_url,
       priceUsd: a.price_usd,
+      totalReserveUsd: a.total_reserve_in_usd,
     })),
   );
 export type CgTokenPrice = z.output<typeof tokensMultiResponse>[number];
