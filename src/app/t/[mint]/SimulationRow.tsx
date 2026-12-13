@@ -65,7 +65,7 @@ async function SimResult({ sim: pending }: { sim: Promise<TokenSim> }) {
   }
   return (
     <Row
-      tone="brand"
+      tone="clear"
       icon="◎"
       meta={
         <>
@@ -84,8 +84,8 @@ async function SimResult({ sim: pending }: { sim: Promise<TokenSim> }) {
   );
 }
 
-const TILE: Record<"brand" | "danger" | "neutral", string> = {
-  brand: "bg-brand-soft text-brand",
+const TILE: Record<"clear" | "danger" | "neutral", string> = {
+  clear: "bg-clear-soft text-clear",
   danger: "bg-danger-soft text-danger",
   neutral: "bg-bg text-muted",
 };

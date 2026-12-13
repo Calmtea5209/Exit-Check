@@ -88,12 +88,12 @@ export function explain(exit: ExitCheck, snapshot: TokenSnapshot): Explanation {
 
 const join = (...parts: (string | null)[]) => parts.filter(Boolean).join(" ");
 
-export type Tone = "danger" | "caution" | "brand" | "neutral";
+export type Tone = "danger" | "caution" | "clear" | "neutral";
 
 const VERDICT_LOOK: Record<Verdict, { tone: Tone; label: string }> = {
   red: { tone: "danger", label: "High exit risk" },
   amber: { tone: "caution", label: "Some exit risk" },
-  green: { tone: "brand", label: "Exit looks clear" },
+  green: { tone: "clear", label: "Exit looks clear" },
 };
 
 export function look(exit: ExitCheck): { tone: Tone; label: string } {
@@ -105,6 +105,6 @@ export function look(exit: ExitCheck): { tone: Tone; label: string } {
 export const TONE_CLASS: Record<Tone, { pill: string; dot: string; stroke: string; text: string }> = {
   danger: { pill: "bg-danger-soft text-danger", dot: "bg-danger", stroke: "stroke-danger", text: "text-danger" },
   caution: { pill: "bg-caution-soft text-ink", dot: "bg-caution", stroke: "stroke-caution", text: "text-ink" },
-  brand: { pill: "bg-brand-soft text-brand", dot: "bg-brand", stroke: "stroke-brand", text: "text-brand" },
+  clear: { pill: "bg-clear-soft text-clear", dot: "bg-clear", stroke: "stroke-clear", text: "text-clear" },
   neutral: { pill: "bg-bg text-muted", dot: "bg-muted", stroke: "stroke-line", text: "text-muted" },
 };
