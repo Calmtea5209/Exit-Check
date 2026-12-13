@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exit Check — bright fintech prototype (throwaway)</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+  /* 1 — Cobalt: cool white, cobalt brand */
+  body.v1 { --bg:#F4F6FA; --card:#FFFFFF; --ink:#0F1B3D; --muted:#6B7590; --line:#E8ECF3; --brand:#2F5BEA; --brandSoft:#E8EEFE; --danger:#E5484D; --dangerSoft:#FDECEC; --caution:#F5A524; --font:'Plus Jakarta Sans', sans-serif; }
+  /* 2 — Navy + sunshine: navy brand, yellow highlight */
+  body.v2 { --bg:#F7F7F4; --card:#FFFFFF; --ink:#1B2559; --muted:#6E7391; --line:#ECECE6; --brand:#1B2559; --brandSoft:#FFF4C7; --danger:#E5484D; --dangerSoft:#FDECEC; --caution:#F5A524; --font:'Manrope', sans-serif; --hi:#FFD33D; }
+  /* 3 — Sky + coral: airy blue page, coral brand */
+  body.v3 { --bg:#EAF2FF; --card:#FFFFFF; --ink:#122045; --muted:#66779A; --line:#E3EBF7; --brand:#FF6B4A; --brandSoft:#FFEDE8; --danger:#C8102E; --dangerSoft:#FBE7EA; --caution:#E89B12; --font:'DM Sans', sans-serif; }
+
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); -webkit-font-smoothing:antialiased; }
+  .num { font-variant-numeric: tabular-nums; letter-spacing:-0.02em; }
+  .switch { position:fixed; top:14px; right:14px; display:flex; gap:6px; z-index:9; background:#fff; padding:4px; border-radius:999px; box-shadow:0 2px 10px rgba(15,27,61,.08); }
+  .switch button { font:600 12px var(--font); padding:7px 12px; border:0; background:transparent; color:var(--muted); border-radius:999px; cursor:pointer; }
+  .switch button.on { background:var(--ink); color:#fff; }
+
+  .wrap { max-width:1080px; margin:0 auto; padding:28px 32px 40px; }
+  nav { display:flex; align-items:center; gap:14px; margin-bottom:26px; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; }
+  .logo i { width:30px; height:30px; border-radius:9px; background:var(--brand); display:grid; place-items:center; color:#fff; font-style:normal; font-size:16px; }
+  body.v2 .logo i { background:var(--hi); color:var(--ink); }
+  .search { margin-left:auto; display:flex; align-items:center; gap:8px; background:var(--card); border-radius:999px; padding:6px 6px 6px 18px; box-shadow:0 1px 3px rgba(15,27,61,.06); width:520px; }
+  .search input { flex:1; border:0; outline:0; font:500 14px var(--font); color:var(--muted); background:transparent; }
+  .search button { border:0; background:var(--brand); color:#fff; font:700 14px var(--font); padding:10px 18px; border-radius:999px; }
+  body.v2 .search button { background:var(--ink); }
+
+  .hero { display:grid; grid-template-columns: 1.25fr 1fr; gap:20px; }
+  .card { background:var(--card); border-radius:24px; padding:24px; box-shadow:0 1px 2px rgba(15,27,61,.04), 0 8px 24px rgba(15,27,61,.06); }
+  .tok { display:flex; align-items:center; gap:14px; }
+  .avatar { width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,#FFB86B,#FF6B9A); display:grid; place-items:center; color:#fff; font-weight:800; }
+  .tok h1 { margin:0; font-size:26px; font-weight:800; }
+  .tok .sub { color:var(--muted); font-size:13px; margin-top:2px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; font-weight:700; font-size:13px; }
+  .pill.danger { background:var(--dangerSoft); color:var(--danger); }
+  .pill.soft { background:var(--brandSoft); color:var(--brand); }
+  body.v2 .pill.soft { color:var(--ink); }
+  .tok .pill { margin-left:auto; }
+
+  .verdict { margin-top:22px; display:grid; grid-template-columns: 200px 1fr; gap:24px; align-items:center; }
+  .gauge { position:relative; width:200px; height:116px; }
+  .gauge .val { position:absolute; left:0; right:0; bottom:4px; text-align:center; }
+  .gauge .val b { font-size:36px; font-weight:800; color:var(--danger); }
+  .gauge .val span { display:block; font-size:12px; color:var(--muted); font-weight:600; }
+  .verdict h2 { margin:0 0 6px; font-size:22px; font-weight:800; }
+  .verdict p { margin:0; color:var(--muted); line-height:1.55; font-size:14px; }
+
+  .sizes { display:flex; gap:8px; margin:14px 0 18px; }
+  .sizes button { flex:1; border:1.5px solid var(--line); background:#fff; color:var(--ink); font:700 14px var(--font); padding:10px 0; border-radius:14px; }
+  .sizes button.on { border-color:var(--brand); background:var(--brandSoft); color:var(--brand); }
+  body.v2 .sizes button.on { border-color:var(--ink); color:var(--ink); background:var(--hi); }
+  .label { font-size:13px; color:var(--muted); font-weight:600; }
+  .bignum { font-size:46px; font-weight:800; margin:4px 0 2px; }
+  .bignum small { font-size:18px; color:var(--muted); font-weight:600; }
+  .delta { color:var(--danger); font-weight:700; font-size:15px; }
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+  .mini { background:var(--bg); border-radius:16px; padding:12px 14px; }
+  .mini .label { font-size:12px; }
+  .mini b { display:block; font-size:20px; font-weight:800; margin-top:4px; }
+
+  .stats { display:grid; grid-template-columns: repeat(4, 1fr); gap:20px; margin-top:20px; }
+  .stat .label { display:flex; align-items:center; gap:6px; }
+  .stat b { display:block; font-size:28px; font-weight:800; margin-top:6px; }
+  .stat .hint { font-size:12px; color:var(--muted); margin-top:4px; }
+  .stat.hot b { color:var(--danger); }
+
+  .simrow { margin-top:20px; display:flex; align-items:center; gap:18px; }
+  .simicon { width:46px; height:46px; border-radius:14px; background:var(--brandSoft); display:grid; place-items:center; color:var(--brand); font-weight:800; }
+  body.v2 .simicon { background:var(--hi); color:var(--ink); }
+  .simrow p { margin:0; font-size:15px; line-height:1.5; }
+  .simrow .cta { margin-left:auto; border:0; background:var(--ink); color:#fff; font:700 14px var(--font); padding:12px 18px; border-radius:14px; white-space:nowrap; }
+  footer { margin-top:22px; display:flex; justify-content:space-between; color:var(--muted); font-size:12px; }
+  footer a { color:var(--muted); }
+  .tagname { position:fixed; left:14px; top:18px; font:700 12px var(--font); color:var(--muted); }
+</style>
+</head>
+<body class="v1">
+<div class="tagname" id="lbl"></div>
+<div class="switch"><button data-t="v1">1 Cobalt</button><button data-t="v2">2 Navy + Sun</button><button data-t="v3">3 Sky + Coral</button></div>
+<div class="wrap">
+  <nav>
+    <div class="logo"><i>↗</i>Exit Check</div>
+    <div class="search"><input value="Search a token or paste its address"><button>Check exit</button></div>
+  </nav>
+
+  <div class="hero">
+    <section class="card">
+      <div class="tok">
+        <div class="avatar">T</div>
+        <div><h1>TENEO</h1><div class="sub">9TgE…PCZZ · PumpSwap · $0.0000030</div></div>
+        <span class="pill danger">● High exit risk</span>
+      </div>
+      <div class="verdict">
+        <div class="gauge">
+          <svg width="200" height="110" viewBox="0 0 200 110">
+            <path d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>
+            <path d="M15 100 A85 85 0 0 1 120 18" fill="none" stroke="var(--danger)" stroke-width="16" stroke-linecap="round"/>
+          </svg>
+          <div class="val num"><b>26.7%</b><span>lost if price settles back</span></div>
+        </div>
+        <div>
+          <h2>Volume here is not depth.</h2>
+          <p>TENEO traded $8.4M today on a $60k pool — 140× its depth. A $5,000 buy moves the price 9.8%, and selling it back at today's price costs another 18.7%.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">If you buy</div>
+      <div class="sizes"><button>$500</button><button>$1k</button><button class="on">$5k</button><button>$10k</button></div>
+      <div class="label">You'd get back at today's price</div>
+      <div class="bignum num">$3,665 <small>of $5,000</small></div>
+      <div class="delta num">−$1,335 (−26.7%)</div>
+      <div class="split">
+        <div class="mini"><div class="label">Buy pushes price</div><b class="num">+9.8%</b></div>
+        <div class="mini"><div class="label">Selling all costs</div><b class="num" style="color:var(--danger)">−18.7%</b></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:20px">
+    <div class="label" style="font-size:14px;color:var(--ink);font-weight:800">Market check</div>
+    <div class="stats">
+      <div class="stat hot"><div class="label">24h volume ÷ depth</div><b class="num">140×</b><div class="hint">over 20× means bots, not buyers</div></div>
+      <div class="stat"><div class="label">Pool depth</div><b class="num">$59.8k</b><div class="hint">3 pools on PumpSwap</div></div>
+      <div class="stat"><div class="label">Buyers / sellers 24h</div><b class="num">4,454 / 1,490</b><div class="hint">unique wallets</div></div>
+      <div class="stat"><div class="label">Top 10 holders</div><b class="num">54%</b><div class="hint">honeypot: not rated</div></div>
+    </div>
+    <div class="simrow">
+      <div class="simicon">◎</div>
+      <p><b>Mainnet simulation:</b> a real holder selling everything right now would receive <b class="num">111.01 SOL</b> (quote 111.00). Simulated on Solana, nothing sent.</p>
+      <button class="cta">Open in Jupiter</button>
+    </div>
+  </section>
+
+  <footer><span>Prototype · numbers illustrative</span><a href="#">Data by CoinGecko API</a></footer>
+</div>
+<script>
+  const names={v1:'1 · Cobalt',v2:'2 · Navy + Sunshine',v3:'3 · Sky + Coral'};
+  function set(t){document.body.className=t;document.getElementById('lbl').textContent=names[t];document.querySelectorAll('.switch button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
+  document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>set(b.dataset.t));
+  set((location.hash||'#v1').slice(1));
+</script>
+</body>
+</html>
