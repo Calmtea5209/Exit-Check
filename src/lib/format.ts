@@ -19,7 +19,10 @@ export function usd(n: number): string {
   return `${n < 0 ? MINUS : ""}$${whole.format(Math.abs(n))}`;
 }
 
-// $59.8k, $8.4M, $1.2B, $640, $0.03
+const DUST_USD = 1e-6;
+
+// $59.8k, $8.4M, $1.2B, $640, $0.03, and <$0.000001 below that, where
+// toPrecision would switch to exponent notation.
 export function usdCompact(n: number): string {
   const a = Math.abs(n);
   const sign = n < 0 ? MINUS : "";
@@ -27,6 +30,7 @@ export function usdCompact(n: number): string {
   if (a >= 1e6) return `${sign}$${oneDecimalFormat.format(a / 1e6)}M`;
   if (a >= 1e3) return `${sign}$${oneDecimalFormat.format(a / 1e3)}k`;
   if (a >= 1 || a === 0) return `${sign}$${whole.format(a)}`;
+  if (a < DUST_USD) return `${sign}<$0.000001`;
   return `${sign}$${a.toPrecision(1)}`;
 }
 

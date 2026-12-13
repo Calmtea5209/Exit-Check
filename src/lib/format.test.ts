@@ -31,6 +31,11 @@ describe("format", () => {
   it("keeps fractions of a cent and of a SOL readable", () => {
     expect(usdAmount(2350.4)).toBe("$2,350");
     expect(usdAmount(0.0072)).toBe("$0.007");
+    // Dust CoinGecko prices at 3e-13 dollars once rendered as "$3e-13".
+    expect(usdCompact(0.0000003)).toBe("<$0.000001");
+    expect(usdAmount(3e-13)).toBe("<$0.000001");
+    expect(usdCompact(-3e-13)).toBe("−<$0.000001");
+    expect(usdCompact(0.0000052)).toBe("$0.000005");
     expect(sol(81.936586796)).toBe("81.94 SOL");
     expect(sol(0.977344896)).toBe("0.98 SOL");
     expect(sol(0.000050169)).toBe("0.00005 SOL");
