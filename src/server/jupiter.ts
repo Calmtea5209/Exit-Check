@@ -1,4 +1,5 @@
 import "server-only";
+import { VersionedTransaction } from "@solana/web3.js";
 import { z } from "zod";
 import type { Quote } from "@/domain/types";
 
@@ -6,6 +7,7 @@ export const SOL_MINT = "So11111111111111111111111111111111111111112";
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
 const QUOTE_URL = "https://lite-api.jup.ag/swap/v1/quote";
+const SWAP_URL = "https://lite-api.jup.ag/swap/v1/swap";
 
 // Measured 2026-12-13 (keyless): the gateway allows 100 requests in any
 // rolling 10 s window and answers request 101 with 429. 125 ms spacing caps
@@ -49,22 +51,30 @@ const errorBody = z.object({
   errorCode: z.string().optional(),
 });
 
-type ClientOptions = {
+type TransportOptions = {
   fetch?: typeof fetch;
   minSpacingMs?: number;
   backoffMs?: readonly number[];
 };
 
+type ClientOptions = TransportOptions & {
+  // Share one limiter between clients that hit the same gateway.
+  transport?: Transport;
+};
+
+// A reply with any status but 429, or a failure that produced no reply.
+type Reply = { kind: "reply"; status: number; json: unknown } | { kind: "failed"; message: string };
+export type Transport = (url: string, init?: RequestInit) => Promise<Reply>;
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function createJupiterClient({
+// Spacing, timeout and 429 backoff for every call to the Jupiter gateway.
+export function createJupiterTransport({
   fetch: fetchFn = fetch,
   minSpacingMs = MIN_SPACING_MS,
   backoffMs = BACKOFF_MS,
-}: ClientOptions = {}) {
+}: TransportOptions = {}): Transport {
   let nextSlotAt = 0;
-  // Holds in-flight promises too, so concurrent identical requests share one call.
-  const cache = new Map<string, { at: number; result: Promise<QuoteResult> }>();
 
   async function takeSlot(): Promise<void> {
     const now = Date.now();
@@ -73,6 +83,72 @@ export function createJupiterClient({
     if (at > now) await sleep(at - now);
   }
 
+  return async function send(url, init) {
+    for (let attempt = 0; ; attempt++) {
+      await takeSlot();
+      let res: Response;
+      try {
+        res = await fetchFn(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      } catch (e) {
+        return { kind: "failed", message: `request failed: ${String(e)}` };
+      }
+      if (res.status !== 429) {
+        return { kind: "reply", status: res.status, json: await res.json().catch(() => null) };
+      }
+      await res.body?.cancel();
+      if (attempt >= backoffMs.length) return { kind: "failed", message: "rate limited (HTTP 429)" };
+      await sleep(backoffMs[attempt]);
+    }
+  };
+}
+
+// The quote, plus the response body exactly as Jupiter sent it, which the
+// swap endpoint wants back verbatim.
+type QuoteReply =
+  | { kind: "ok"; quote: Quote; body: Record<string, unknown> }
+  | Exclude<QuoteResult, { kind: "ok" }>;
+
+function readQuoteReply(reply: Reply): QuoteReply {
+  if (reply.kind === "failed") return { kind: "quote_error", message: reply.message };
+  const { status, json } = reply;
+  if (status >= 200 && status < 300) {
+    const parsed = quoteBody.safeParse(json);
+    if (!parsed.success) {
+      return { kind: "quote_error", message: "unexpected quote response shape" };
+    }
+    const { inAmount, outAmount, priceImpactPct, routePlan } = parsed.data;
+    return {
+      kind: "ok",
+      quote: {
+        inAmount,
+        outAmount,
+        priceImpactPct,
+        route: routePlan.map((leg) => leg.swapInfo.label),
+      },
+      body: json as Record<string, unknown>,
+    };
+  }
+
+  const err = errorBody.safeParse(json);
+  const code = err.success ? err.data.errorCode : undefined;
+  if (status === 400 && isNoRouteCode(code)) return { kind: "no_route", code };
+  const detail = err.success ? `${code ?? ""} ${err.data.error}`.trim() : "";
+  return { kind: "quote_error", message: `HTTP ${status} ${detail}`.trim() };
+}
+
+const quoteUrl = (inMint: string, outMint: string, amountRaw: bigint, slippageBps: number) =>
+  `${QUOTE_URL}?${new URLSearchParams({
+    inputMint: inMint,
+    outputMint: outMint,
+    amount: amountRaw.toString(),
+    slippageBps: String(slippageBps),
+  })}`;
+
+export function createJupiterClient({ transport, ...options }: ClientOptions = {}) {
+  const send = transport ?? createJupiterTransport(options);
+  // Holds in-flight promises too, so concurrent identical requests share one call.
+  const cache = new Map<string, { at: number; result: Promise<QuoteResult> }>();
+
   function evictExpired(): void {
     const now = Date.now();
     for (const [key, entry] of cache) {
@@ -80,53 +156,9 @@ export function createJupiterClient({
     }
   }
 
-  async function fetchOnce(url: string): Promise<QuoteResult | "rate_limited"> {
-    await takeSlot();
-    let res: Response;
-    try {
-      res = await fetchFn(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    } catch (e) {
-      return { kind: "quote_error", message: `request failed: ${String(e)}` };
-    }
-    if (res.status === 429) {
-      await res.body?.cancel();
-      return "rate_limited";
-    }
-
-    const json: unknown = await res.json().catch(() => null);
-    if (res.ok) {
-      const parsed = quoteBody.safeParse(json);
-      if (!parsed.success) {
-        return { kind: "quote_error", message: "unexpected quote response shape" };
-      }
-      const { inAmount, outAmount, priceImpactPct, routePlan } = parsed.data;
-      return {
-        kind: "ok",
-        quote: {
-          inAmount,
-          outAmount,
-          priceImpactPct,
-          route: routePlan.map((leg) => leg.swapInfo.label),
-        },
-      };
-    }
-
-    const err = errorBody.safeParse(json);
-    const code = err.success ? err.data.errorCode : undefined;
-    if (res.status === 400 && isNoRouteCode(code)) return { kind: "no_route", code };
-    const detail = err.success ? `${code ?? ""} ${err.data.error}`.trim() : "";
-    return { kind: "quote_error", message: `HTTP ${res.status} ${detail}`.trim() };
-  }
-
-  async function fetchWithBackoff(url: string): Promise<QuoteResult> {
-    for (let attempt = 0; ; attempt++) {
-      const result = await fetchOnce(url);
-      if (result !== "rate_limited") return result;
-      if (attempt >= backoffMs.length) {
-        return { kind: "quote_error", message: "rate limited (HTTP 429)" };
-      }
-      await sleep(backoffMs[attempt]);
-    }
+  async function fetchQuote(url: string): Promise<QuoteResult> {
+    const r = readQuoteReply(await send(url));
+    return r.kind === "ok" ? { kind: "ok", quote: r.quote } : r;
   }
 
   return function quote(
@@ -138,13 +170,7 @@ export function createJupiterClient({
     const hit = cache.get(key);
     if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.result;
 
-    const params = new URLSearchParams({
-      inputMint: inMint,
-      outputMint: outMint,
-      amount: amountRaw.toString(),
-      slippageBps: "50",
-    });
-    const result = fetchWithBackoff(`${QUOTE_URL}?${params}`);
+    const result = fetchQuote(quoteUrl(inMint, outMint, amountRaw, 50));
     if (cache.size >= MAX_CACHE_ENTRIES) evictExpired();
     cache.set(key, { at: Date.now(), result });
     // A failure says nothing about the market, so the next caller retries.
@@ -159,4 +185,74 @@ function isNoRouteCode(code: string | undefined): code is NoRouteCode {
   return (NO_ROUTE_CODES as readonly (string | undefined)[]).includes(code);
 }
 
-export const quote = createJupiterClient();
+// A quote meant to become a transaction. `body` is Jupiter's own quote
+// response, which the swap endpoint must receive unchanged.
+export type SwapQuote = { quote: Quote; body: Record<string, unknown> };
+
+export type SwapQuoteResult =
+  | { kind: "ok"; swapQuote: SwapQuote }
+  | Exclude<QuoteResult, { kind: "ok" }>;
+
+export type SwapTxResult =
+  | { kind: "ok"; txBase64: string }
+  | { kind: "quote_error"; message: string };
+
+const swapBody = z.object({ swapTransaction: z.string().min(1) });
+
+export function createSwapClient(send: Transport) {
+  return {
+    // Uncached: a simulation wants the pool as it is now.
+    async quoteForSwap(
+      inMint: string,
+      outMint: string,
+      amountRaw: bigint,
+      slippageBps: number,
+    ): Promise<SwapQuoteResult> {
+      const r = readQuoteReply(await send(quoteUrl(inMint, outMint, amountRaw, slippageBps)));
+      return r.kind === "ok" ? { kind: "ok", swapQuote: { quote: r.quote, body: r.body } } : r;
+    },
+
+    // An unsigned transaction in which `owner` swaps and pays the fee.
+    async buildSwapFor(owner: string, { body }: SwapQuote): Promise<SwapTxResult> {
+      const reply = await send(SWAP_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          quoteResponse: body,
+          userPublicKey: owner,
+          wrapAndUnwrapSol: true,
+          dynamicComputeUnitLimit: true,
+        }),
+      });
+      if (reply.kind === "failed") return { kind: "quote_error", message: reply.message };
+      const parsed = swapBody.safeParse(reply.json);
+      if (reply.status >= 200 && reply.status < 300 && parsed.success) {
+        const txBase64 = parsed.data.swapTransaction;
+        // A simulation reads the owner's balance at the fee payer's index.
+        if (feePayerOf(txBase64) !== owner) {
+          return { kind: "quote_error", message: "swap transaction is not paid by the owner" };
+        }
+        return { kind: "ok", txBase64 };
+      }
+      const err = errorBody.safeParse(reply.json);
+      const detail = err.success ? ` ${err.data.error}` : "";
+      return { kind: "quote_error", message: `swap build HTTP ${reply.status}${detail}` };
+    },
+  };
+}
+
+function feePayerOf(txBase64: string): string | null {
+  try {
+    return VersionedTransaction.deserialize(Buffer.from(txBase64, "base64"))
+      .message.staticAccountKeys[0].toBase58();
+  } catch {
+    return null;
+  }
+}
+
+export type SwapClient = ReturnType<typeof createSwapClient>;
+
+// Quotes and swap builds share the gateway's per-IP budget, so they share one limiter.
+const transport = createJupiterTransport();
+export const quote = createJupiterClient({ transport });
+export const { quoteForSwap, buildSwapFor } = createSwapClient(transport);
