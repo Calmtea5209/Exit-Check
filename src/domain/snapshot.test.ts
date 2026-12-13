@@ -104,8 +104,8 @@ describe("toSnapshot on recorded tokens", () => {
       symbol: "TENEO",
       decimals: 6,
       honeypot: "unknown",
-      mintAuthority: false,
-      freezeAuthority: false,
+      mintAuthority: "revoked",
+      freezeAuthority: "revoked",
       devHoldingPct: 0.16,
       fetchedAt: 1_000,
     });
@@ -118,17 +118,18 @@ describe("toSnapshot risk flags", () => {
       a.mint_authority = "3CHLscbU5h1jHjJshvNuXoZd8fNtBLk2XpZSrt5kCTry";
       a.freeze_authority = "yes";
     });
-    expect(snap.mintAuthority).toBe(true);
-    expect(snap.freezeAuthority).toBe(true);
+    expect(snap.mintAuthority).toBe("active");
+    expect(snap.freezeAuthority).toBe("active");
   });
 
-  it("treats a null authority as revoked", () => {
+  // CoinGecko sent null for both of PYUSD's authorities, which are live on chain.
+  it("treats a null or missing authority as unknown, never revoked", () => {
     const snap = snapshotOf("teneo", (a) => {
       a.mint_authority = null;
       delete a.freeze_authority;
     });
-    expect(snap.mintAuthority).toBe(false);
-    expect(snap.freezeAuthority).toBe(false);
+    expect(snap.mintAuthority).toBe("unknown");
+    expect(snap.freezeAuthority).toBe("unknown");
   });
 
   it.each([

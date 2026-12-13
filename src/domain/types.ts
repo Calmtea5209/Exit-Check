@@ -28,6 +28,9 @@ export type PoolStat = {
 };
 
 // Source: CoinGecko onchain token info + token pools.
+// "unknown" when CoinGecko sends no value: never read it as revoked.
+export type Authority = "active" | "revoked" | "unknown";
+
 export type TokenSnapshot = {
   mint: Mint;
   symbol: string;
@@ -40,8 +43,8 @@ export type TokenSnapshot = {
   vol24Usd: number;
   turnover: number; // vol24Usd / totalReserveUsd
   honeypot: "yes" | "no" | "unknown";
-  mintAuthority: boolean;
-  freezeAuthority: boolean;
+  mintAuthority: Authority;
+  freezeAuthority: Authority;
   top10Pct: number | null;
   devHoldingPct: number | null;
   gtScore: number | null;

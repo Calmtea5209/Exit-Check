@@ -1,6 +1,6 @@
 import { Card } from "@/components/Card";
 import type { TokenSim } from "@/domain/simResult";
-import type { Mint, TokenSnapshot } from "@/domain/types";
+import type { Authority, Mint, TokenSnapshot } from "@/domain/types";
 import { THRESHOLDS } from "@/domain/verdict";
 import { count, dexName, multiple, oneDecimal, usdCompact } from "@/lib/format";
 import { SimulationRow } from "./SimulationRow";
@@ -71,8 +71,8 @@ export function MarketCard({
         />
       </dl>
       <p className="mt-4 text-xs text-muted">
-        Mint authority <Authority active={s.mintAuthority} /> · Freeze authority{" "}
-        <Authority active={s.freezeAuthority} />
+        Mint authority <AuthorityText value={s.mintAuthority} /> · Freeze authority{" "}
+        <AuthorityText value={s.freezeAuthority} />
         {s.top10Pct !== null && s.top10Pct > THRESHOLDS.top10Pct && (
           <> · The top 10 wallets hold over half the supply, so a few sellers can move the price.</>
         )}
@@ -116,12 +116,10 @@ function Stat({
   );
 }
 
-function Authority({ active }: { active: boolean }) {
-  return active ? (
-    <span className="font-bold text-danger">active</span>
-  ) : (
-    <span className="font-semibold text-ink">revoked</span>
-  );
+function AuthorityText({ value }: { value: Authority }) {
+  if (value === "active") return <span className="font-bold text-danger">active</span>;
+  if (value === "revoked") return <span className="font-semibold text-ink">revoked</span>;
+  return <span>not rated</span>;
 }
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);

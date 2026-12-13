@@ -33,8 +33,8 @@ describe("judge", () => {
   describe("amber rows", () => {
     it.each([
       ["round trip of 10%", ok(0.1), clean(), { code: "exit_cost", pct: 10 }],
-      ["mint authority", cheap, clean({ mintAuthority: true }), { code: "mint_authority" }],
-      ["freeze authority", cheap, clean({ freezeAuthority: true }), { code: "freeze_authority" }],
+      ["mint authority", cheap, clean({ mintAuthority: "active" }), { code: "mint_authority" }],
+      ["freeze authority", cheap, clean({ freezeAuthority: "active" }), { code: "freeze_authority" }],
       ["turnover above 20", cheap, clean({ turnover: 133 }), { code: "volume_not_depth", turnover: 133 }],
       [
         "sellers under 5% of buyers",
@@ -84,7 +84,7 @@ describe("judge", () => {
   });
 
   it("lets red outrank amber and keeps every reason", () => {
-    const snapshot = clean({ honeypot: "yes", mintAuthority: true, turnover: 133 });
+    const snapshot = clean({ honeypot: "yes", mintAuthority: "active", turnover: 133 });
     expect(judge(ok(0.27), snapshot)).toEqual({
       verdict: "red",
       reasons: [

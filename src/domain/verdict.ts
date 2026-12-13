@@ -59,12 +59,12 @@ const RULES: readonly Rule[] = [
   {
     level: "amber",
     check: ({ snapshot }) =>
-      snapshot?.mintAuthority ? { reason: { code: "mint_authority" } } : null,
+      snapshot?.mintAuthority === "active" ? { reason: { code: "mint_authority" } } : null,
   },
   {
     level: "amber",
     check: ({ snapshot }) =>
-      snapshot?.freezeAuthority ? { reason: { code: "freeze_authority" } } : null,
+      snapshot?.freezeAuthority === "active" ? { reason: { code: "freeze_authority" } } : null,
   },
   {
     level: "amber",

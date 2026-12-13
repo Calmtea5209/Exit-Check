@@ -1,5 +1,5 @@
 import type { CgPool, CgTokenInfo } from "./coingecko-schema";
-import type { PoolStat, TokenSnapshot } from "./types";
+import type { Authority, PoolStat, TokenSnapshot } from "./types";
 
 // Price of the token in its deepest pool that quotes one. Saves a
 // tokens-multi call when the pools are already fetched.
@@ -43,8 +43,8 @@ export function toSnapshot(
     vol24Usd,
     turnover: turnover(vol24Usd, totalReserveUsd),
     honeypot: honeypot(info.isHoneypot),
-    mintAuthority: authoritySet(info.mintAuthority),
-    freezeAuthority: authoritySet(info.freezeAuthority),
+    mintAuthority: authority(info.mintAuthority),
+    freezeAuthority: authority(info.freezeAuthority),
     top10Pct: info.top10Pct,
     devHoldingPct: info.devHoldingPct,
     gtScore: info.gtScore,
@@ -67,6 +67,9 @@ function honeypot(raw: string | null): TokenSnapshot["honeypot"] {
 }
 
 // CoinGecko sends "no" when the authority is revoked, else the authority.
-function authoritySet(raw: string | null): boolean {
-  return raw !== null && raw !== "no";
+// It also sends null for mints whose authority is live on chain (PYUSD, on
+// 2026-12-13), so null is unknown, not revoked.
+function authority(raw: string | null): Authority {
+  if (raw === null) return "unknown";
+  return raw === "no" ? "revoked" : "active";
 }
