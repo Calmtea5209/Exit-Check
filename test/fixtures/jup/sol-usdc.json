@@ -1,0 +1,41 @@
+{
+  "inputMint": "So11111111111111111111111111111111111111112",
+  "inAmount": "1000000000",
+  "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "outAmount": "58141000",
+  "otherAmountThreshold": "57850295",
+  "swapMode": "ExactIn",
+  "slippageBps": 50,
+  "platformFee": null,
+  "priceImpactPct": "0.0000246742418780139142892637",
+  "routePlan": [
+    {
+      "swapInfo": {
+        "ammKey": "89SRWf66ifRoW99wyr8xXrTdZFSzT2HKdPfKEKgtRRYA",
+        "label": "OpenBook V2",
+        "inputMint": "So11111111111111111111111111111111111111112",
+        "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "inAmount": "1000000000",
+        "outAmount": "58141000",
+        "updateContextSlot": "480909687"
+      },
+      "percent": 100,
+      "bps": null
+    }
+  ],
+  "contextSlot": 480909687,
+  "timeTaken": 0.000554667,
+  "swapUsdValue": "58.1302869951032",
+  "mostReliableAmmsQuoteReport": {
+    "info": {
+      "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": "58119306",
+      "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU": "57950054"
+    }
+  },
+  "longtailMarketQuoteReport": null,
+  "useIncurredSlippageForQuoting": null,
+  "useRewards": null,
+  "loadedLongtailToken": false,
+  "instructionVersion": null,
+  "transactionVersion": 0
+}
