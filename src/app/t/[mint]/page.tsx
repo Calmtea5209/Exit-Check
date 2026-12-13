@@ -15,6 +15,7 @@ import { Bar } from "@/components/Skeleton";
 import { VerdictCard } from "./VerdictCard";
 
 const DEFAULT_USD = 5000;
+const MIN_USD = 1;
 const MAX_USD = 1_000_000;
 
 export default function TokenPage({ params, searchParams }: PageProps<"/t/[mint]">) {
@@ -30,7 +31,7 @@ export default function TokenPage({ params, searchParams }: PageProps<"/t/[mint]
 
 function parseUsd(raw: string | string[] | undefined): number {
   const n = Number(typeof raw === "string" ? raw : NaN);
-  return Number.isFinite(n) && n > 0 && n <= MAX_USD ? n : DEFAULT_USD;
+  return Number.isFinite(n) && n >= MIN_USD && n <= MAX_USD ? n : DEFAULT_USD;
 }
 
 async function Token({
