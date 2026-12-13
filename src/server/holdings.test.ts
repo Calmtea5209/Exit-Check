@@ -63,6 +63,7 @@ function scanner({
     cg: { tokensMulti },
     exitFor,
     simulateSell,
+    solUsd: async () => 140,
   });
   return { getHoldings, exitFor, simulateSell, tokensMulti };
 }
@@ -144,6 +145,10 @@ describe("getHoldings", () => {
     expect(omitted).toEqual({ nfts: 1, overCap: 7 });
     expect(positions).toHaveLength(MAX_PRICED_MINTS);
     expect(s.tokensMulti.mock.calls[0][0]).toHaveLength(MAX_PRICED_MINTS);
+  });
+
+  it("returns the SOL price that turns simulated proceeds into dollars", async () => {
+    expect((await scan(scanner())).solUsd).toBe(140);
   });
 
   it("fails as a whole when a token account list cannot be read", async () => {

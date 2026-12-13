@@ -4,15 +4,17 @@ import type { ExitCheck, Mint, SellSim } from "@/domain/types";
 import { parseMint } from "@/domain/types";
 import { type CoinGeckoClient, coingecko } from "./coingecko";
 import { computeExit } from "./exitCheck";
-import { SOL_MINT } from "./jupiter";
+import { quote, SOL_MINT, USDC_MINT } from "./jupiter";
 import { rpc, type RpcClient, TOKEN_2022_PROGRAM, TOKEN_PROGRAM } from "./rpc";
 import { simulateSell } from "./simulate";
 
 const SIMULATED_POSITIONS = 5;
+const ONE_SOL = BigInt(1_000_000_000);
 // Each exit check costs 3 Jupiter quotes; 20 of them take about 8 s.
 const MAX_EXIT_QUOTES = 20;
 
-export type HoldingsScan = { owner: string; positions: Holding[]; omitted: Omitted };
+// solUsd prices the simulated proceeds; null when Jupiter could not price SOL.
+export type HoldingsScan = { owner: string; positions: Holding[]; omitted: Omitted; solUsd: number | null };
 export type HoldingsResult = { ok: true; value: HoldingsScan } | { ok: false; error: string };
 
 export type HoldingsDeps = {
@@ -20,12 +22,14 @@ export type HoldingsDeps = {
   cg: Pick<CoinGeckoClient, "tokensMulti">;
   exitFor: (mint: Mint, usd: number) => Promise<ExitCheck>;
   simulateSell: (owner: string, mint: Mint, amountRaw: bigint) => Promise<SellSim>;
+  solUsd: () => Promise<number | null>;
 };
 
-export function createHoldingsScanner({ rpc, cg, exitFor, simulateSell }: HoldingsDeps) {
+export function createHoldingsScanner({ rpc, cg, exitFor, simulateSell, solUsd }: HoldingsDeps) {
   // Every SPL and Token-2022 position of `owner`, valued and sorted by value.
   // Thin positions get an exit check; the 5 largest get a mainnet sell simulation.
   return async function getHoldings(owner: string): Promise<HoldingsResult> {
+    const solPrice = solUsd();
     const lists = await Promise.all(
       [TOKEN_PROGRAM, TOKEN_2022_PROGRAM].map((programId) => rpc.tokenAccountsByOwner(owner, { programId })),
     );
@@ -56,7 +60,7 @@ export function createHoldingsScanner({ rpc, cg, exitFor, simulateSell }: Holdin
         p.sim = await simulateSell(owner, p.mint, p.amountRaw);
       }),
     ]);
-    return { ok: true, value: { owner, positions, omitted } };
+    return { ok: true, value: { owner, positions, omitted, solUsd: await solPrice } };
   };
 }
 
@@ -67,6 +71,10 @@ export function getHoldings(owner: string): Promise<HoldingsResult> {
     cg: coingecko(),
     exitFor: (mint, usd) => computeExit(mint, usd),
     simulateSell,
+    solUsd: async () => {
+      const q = await quote(SOL_MINT, USDC_MINT, ONE_SOL);
+      return q.kind === "ok" ? Number(q.quote.outAmount) / 1e6 : null;
+    },
   });
   return scanner(owner);
 }
