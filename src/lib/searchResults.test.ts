@@ -28,7 +28,7 @@ describe("hitsFromPools", () => {
 
   it("prefers CoinGecko's token name when it has one", () => {
     const [top] = hitsFromPools(pools, [
-      { mint: hits[0].mint, name: "Teneo Protocol", symbol: "TENEO", decimals: 6, imageUrl: null, priceUsd: null },
+      { mint: hits[0].mint, name: "Teneo Protocol", symbol: "TENEO", decimals: 6, imageUrl: null, priceUsd: null, totalReserveUsd: null },
     ]);
     expect(top.name).toBe("Teneo Protocol");
   });
