@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { serverEnv } from "@/env";
+import type { TokenBalance } from "@/domain/simResult";
 
 const PUBLIC_RPC = "https://api.mainnet-beta.solana.com";
 const HELIUS_RPC = "https://mainnet.helius-rpc.com/?api-key=";
@@ -60,17 +61,24 @@ const tokenAccounts = z
   );
 export type TokenAccount = z.output<typeof tokenAccounts>[number];
 
-const tokenBalances = z
-  .array(
-    z.object({
-      mint: z.string(),
-      owner: z.string().optional(),
-      uiTokenAmount: z.object({ amount: rawAmount }),
-    }),
-  )
-  .transform((list) =>
-    list.map((b) => ({ mint: b.mint, owner: b.owner ?? null, amountRaw: b.uiTokenAmount.amount })),
-  );
+const tokenBalances = z.array(
+  z.object({
+    accountIndex: z.number().int(),
+    mint: z.string(),
+    owner: z.string().optional(),
+    uiTokenAmount: z.object({ amount: rawAmount }),
+  }),
+);
+
+// Each balance with its account's lamports, read from the same snapshot.
+function withLamports(list: z.output<typeof tokenBalances>, lamports: number[]): TokenBalance[] {
+  return list.map((b) => ({
+    mint: b.mint,
+    owner: b.owner ?? null,
+    amountRaw: b.uiTokenAmount.amount,
+    lamports: BigInt(lamports[b.accountIndex] ?? 0),
+  }));
+}
 
 // `err` is the runtime's TransactionError: a string such as "AccountNotFound"
 // or an object such as {"InstructionError":[3,{"Custom":6001}]}.
@@ -95,7 +103,10 @@ const simulation = z
         ? {
             // Index 0 is the fee payer, which buildSwapFor checks is the owner.
             feePayerLamports: { pre: BigInt(v.preBalances[0]), post: BigInt(v.postBalances[0]) },
-            tokens: { pre: v.preTokenBalances, post: v.postTokenBalances },
+            tokens: {
+              pre: withLamports(v.preTokenBalances, v.preBalances),
+              post: withLamports(v.postTokenBalances, v.postBalances),
+            },
           }
         : null,
   }));

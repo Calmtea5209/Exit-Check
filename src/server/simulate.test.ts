@@ -8,6 +8,7 @@ import quoteTeneoSell from "../../test/fixtures/sim/quote-teneo-sell.json";
 import rpcErrorBadTx from "../../test/fixtures/sim/rpc-error-bad-tx.json";
 import simOkTeneo from "../../test/fixtures/sim/sim-ok-teneo.json";
 import simOkWsolHolder from "../../test/fixtures/sim/sim-ok-wsol-holder.json";
+import simOkWsolHolderDust from "../../test/fixtures/sim/sim-ok-wsol-holder-dust.json";
 import simRevertedFrozen from "../../test/fixtures/sim/sim-reverted-frozen.json";
 import simRevertedOversell from "../../test/fixtures/sim/sim-reverted-oversell.json";
 import simUnfunded from "../../test/fixtures/sim/sim-unfunded.json";
@@ -148,6 +149,20 @@ describe("simulateSell classification", () => {
     if (result.kind !== "ok") throw new Error(`expected ok, got ${result.kind}`);
     // The unwrap moved ~141k pre-existing wSOL into native SOL.
     expect(result.solOut / result.quotedSolOut).toBeCloseTo(1, 2);
+  });
+
+  it("does not count the rent of the owner's closed wSOL account as proceeds", async () => {
+    // A real NVDAx holder selling about a cent: the unwrap closed their wSOL
+    // account, whose ~0.0015 SOL rent once read as 7× the quoted proceeds.
+    const owner = simOkWsolHolderDust.owner;
+    const h = harness({
+      sims: { [owner]: [ok(simOkWsolHolderDust.reply)] },
+      quoteReply: ok({ ...quoteTeneoSell, outAmount: simOkWsolHolderDust.quotedLamports }),
+    });
+    const result = await sell(h, owner);
+    if (result.kind !== "ok") throw new Error(`expected ok, got ${result.kind}`);
+    // Within the 5,000-lamport fee plus priority fee of the quote.
+    expect(Math.abs(result.solOut - result.quotedSolOut)).toBeLessThan(0.00001);
   });
 
   it("reads a failed swap as reverted, with the last 3 log lines", async () => {

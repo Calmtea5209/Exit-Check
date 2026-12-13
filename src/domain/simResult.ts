@@ -12,7 +12,8 @@ export type SimulationReport = {
   } | null;
 };
 
-export type TokenBalance = { mint: string; owner: string | null; amountRaw: bigint };
+// `lamports` is the token account's own SOL: for wSOL, the wrapped amount plus rent.
+export type TokenBalance = { mint: string; owner: string | null; amountRaw: bigint; lamports: bigint };
 
 export const WSOL_MINT = "So11111111111111111111111111111111111111112";
 
@@ -51,8 +52,9 @@ export function classifySimulation(
   }
   // A success without balances cannot be measured; that is the node's gap.
   if (!balances) return { kind: "unavailable", reason: "rpc_error" };
-  // Native SOL plus wrapped SOL: unwrapping closes the owner's wSOL account,
-  // which moves every wSOL they already held into the native balance.
+  // Native SOL plus the owner's wSOL accounts. Unwrapping closes their wSOL
+  // account, which moves its wSOL and its rent into the native balance;
+  // counting the account's lamports, not its token amount, nets out both.
   const { feePayerLamports: lamports, tokens } = balances;
   const received = lamports.post - lamports.pre + wsolOf(owner, tokens.post) - wsolOf(owner, tokens.pre);
   return {
@@ -67,7 +69,7 @@ export function classifySimulation(
 function wsolOf(owner: string, list: TokenBalance[]): bigint {
   return list
     .filter((b) => b.mint === WSOL_MINT && b.owner === owner)
-    .reduce((sum, b) => sum + b.amountRaw, BigInt(0));
+    .reduce((sum, b) => sum + b.lamports, BigInt(0));
 }
 
 // "AccountNotFound" or {"InsufficientFundsForRent":{...}} → the variant name.
