@@ -1,6 +1,6 @@
 import type { ExitCheck, Reason, TokenSnapshot, Verdict } from "@/domain/types";
 import { THRESHOLDS } from "@/domain/verdict";
-import { count, multiple, oneDecimal, pct, usd, usdCompact } from "@/lib/format";
+import { count, multiple, pct, usd, usdCompact } from "@/lib/format";
 
 type Ctx = { snapshot: TokenSnapshot };
 type Copy<R extends Reason> = {
@@ -32,11 +32,6 @@ const REASON_COPY: CopyTable = {
     headline: () => "Almost nobody is selling.",
     detail: (r) =>
       `${count(r.buyers)} wallets bought in the last 24h and only ${count(r.sellers)} sold. Flow this one-sided can mean sells are failing.`,
-  },
-  concentrated: {
-    headline: () => "A few wallets hold most of it.",
-    detail: (r) =>
-      `The top 10 holders own ${oneDecimal(r.top10Pct)}% of the supply, over the ${THRESHOLDS.top10Pct}% we flag. If they sell, the price falls.`,
   },
   mint_authority: {
     headline: () => "The supply can still grow.",

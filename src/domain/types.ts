@@ -63,7 +63,6 @@ export type Reason =
   | { code: "freeze_authority" }
   | { code: "volume_not_depth"; turnover: number }
   | { code: "one_sided"; buyers: number; sellers: number }
-  | { code: "concentrated"; top10Pct: number }
   | { code: "exit_cost"; pct: number };
 
 // Derived by a pure function from a snapshot and quotes.

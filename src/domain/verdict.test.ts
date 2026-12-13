@@ -42,10 +42,14 @@ describe("judge", () => {
         clean({ pools: [pool({ buyers24: 100, sellers24: 4 })] }),
         { code: "one_sided", buyers: 100, sellers: 4 },
       ],
-      ["top 10 above 50%", cheap, clean({ top10Pct: 72 }), { code: "concentrated", top10Pct: 72 }],
     ] as const)("%s", (_name, exit, snapshot, reason) => {
       expect(judge(exit, snapshot)).toEqual({ verdict: "amber", reasons: [reason] });
     });
+  });
+
+  it("never lets top-10 concentration change the verdict", () => {
+    expect(judge(cheap, clean({ top10Pct: 72 }))).toEqual({ verdict: "green", reasons: [] });
+    expect(judge(ok(0.1), clean({ top10Pct: 99 })).verdict).toBe("amber");
   });
 
   describe("thresholds", () => {

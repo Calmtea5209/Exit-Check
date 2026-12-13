@@ -6,7 +6,7 @@ export const THRESHOLDS = {
   amberRoundTrip: 0.03, // from this up to redRoundTrip is amber
   turnover: 20, // vol24 / total reserve above this: volume is not depth
   sellerBuyerRatio: 0.05, // sellers / buyers below this: one-sided flow
-  top10Pct: 50, // top-10 holders' share above this: concentrated
+  top10Pct: 50, // top-10 holders' share above this: shown, never part of the verdict
 } as const;
 
 export type ExitSignal =
@@ -84,13 +84,6 @@ const RULES: readonly Rule[] = [
         ? { reason: { code: "one_sided", buyers, sellers } }
         : null;
     },
-  },
-  {
-    level: "amber",
-    check: ({ snapshot }) =>
-      snapshot?.top10Pct != null && snapshot.top10Pct > T.top10Pct
-        ? { reason: { code: "concentrated", top10Pct: snapshot.top10Pct } }
-        : null,
   },
 ];
 

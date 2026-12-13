@@ -49,7 +49,6 @@ export function MarketCard({ snapshot: s, mint }: { snapshot: TokenSnapshot; min
         <Stat
           label="Top 10 holders"
           value={s.top10Pct === null ? "—" : `${oneDecimal(s.top10Pct)}%`}
-          hot={s.top10Pct !== null && s.top10Pct > THRESHOLDS.top10Pct}
           hint={
             <>
               honeypot:{" "}
@@ -63,6 +62,9 @@ export function MarketCard({ snapshot: s, mint }: { snapshot: TokenSnapshot; min
       <p className="mt-4 text-xs text-muted">
         Mint authority <Authority active={s.mintAuthority} /> · Freeze authority{" "}
         <Authority active={s.freezeAuthority} />
+        {s.top10Pct !== null && s.top10Pct > THRESHOLDS.top10Pct && (
+          <> · The top 10 wallets hold over half the supply, so a few sellers can move the price.</>
+        )}
       </p>
       <div className="mt-5 flex flex-col gap-4 desk:flex-row desk:items-center">
         <div className="flex-1">
