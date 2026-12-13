@@ -1,10 +1,51 @@
 @import "tailwindcss";
 
+/* DESIGN.md tokens are the only colours, radii and breakpoint in the app. */
+@theme {
+  --color-*: initial;
+  --color-bg: #f4f6fa;
+  --color-card: #ffffff;
+  --color-ink: #0f1b3d;
+  --color-muted: #6b7590;
+  --color-line: #e8ecf3;
+  --color-brand: #2f5bea;
+  --color-brand-soft: #e8eefe;
+  --color-danger: #e5484d;
+  --color-danger-soft: #fdecec;
+  --color-caution: #f5a524;
+  --color-caution-soft: #fef4e2;
+
+  --breakpoint-*: initial;
+  --breakpoint-desk: 47.5rem;
+
+  --shadow-card: 0 1px 2px rgb(15 27 61 / 0.04), 0 8px 24px rgb(15 27 61 / 0.06);
+  --shadow-bar: 0 1px 3px rgb(15 27 61 / 0.06);
+}
+
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+@utility radius-card {
+  border-radius: 24px;
+}
+@utility radius-control {
+  border-radius: 14px;
+}
+@utility radius-pill {
+  border-radius: 999px;
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }

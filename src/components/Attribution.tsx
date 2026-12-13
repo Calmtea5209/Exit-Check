@@ -4,7 +4,7 @@ export function Attribution() {
       href="https://www.coingecko.com/en/api"
       target="_blank"
       rel="noopener noreferrer"
-      className="text-xs text-zinc-500 underline-offset-4 hover:text-zinc-300 hover:underline"
+      className="text-xs text-muted underline underline-offset-2 hover:text-ink"
     >
       Data by CoinGecko API
     </a>
