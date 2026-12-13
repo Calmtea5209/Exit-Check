@@ -6,13 +6,13 @@ Exit Check quotes the buy and the sell at your size. Then it simulates the sell 
 
 [Live demo](LIVE_URL) · [3-minute video](VIDEO_URL)
 
-![Wallet page for 5JTA…3XDi. CoinGecko values its 31 positions at $16,366. A simulated mainnet sale of the 5 largest returns $6,042.](docs/screenshots/wallet-page.png)
+![Wallet page for 5JTA…3XDi. CoinGecko values its 31 positions at $16,419. A simulated mainnet sale of the 5 largest returns $5,759.](docs/screenshots/wallet-page.png)
 
 ## The problem in one number
 
-**Volume is not depth.** On 2026-12-13, TENEO traded about 140 times its pool depth in 24 hours. It moved $8.7M of volume through $60.3k of pools. A $1,000 buy pushes the price about 3%. Selling those tokens back at today's price costs about another 3.8%.
+**Volume is not depth.** On 2026-12-13, TENEO traded about 193 times its pool depth in 24 hours. It moved $9.1M of volume through $47.1k of pools. A $1,000 buy pushes the price about 4%. Selling those tokens back at today's price costs about another 4.6%.
 
-**A price is not an exit.** On 2026-12-13, the trader wallet `5JTAL2eenHvPTCjS2FXkWTTCj1PZw3rViZrqeiFD3XDi` held 31 positions that CoinGecko valued at $16,366. A simulated mainnet sale of the 5 largest returns 104.08 SOL, about $6,042. CoinGecko values those 5 at $16,271. Three of the 5 are look-alikes. Each shares the name TENEO or TOWN with a liquid token but has its own mint. CoinGecko values the 3 at $9,481 combined. A simulated sale of each returns less than 1 cent.
+**A price is not an exit.** On 2026-12-13, the trader wallet `5JTAL2eenHvPTCjS2FXkWTTCj1PZw3rViZrqeiFD3XDi` held 31 positions that CoinGecko valued at $16,419. A simulated mainnet sale of the 5 largest returns 99.15 SOL, about $5,759. CoinGecko values those 5 at $16,324. Three of the 5 are look-alikes. Each shares the name TENEO or TOWN with a liquid token but has its own mint. CoinGecko values the 3 at $9,481 combined. A simulated sale of each returns less than 1 cent.
 
 ## What it does
 
@@ -20,7 +20,7 @@ Exit Check quotes the buy and the sell at your size. Then it simulates the sell 
 
   | TENEO at $1,000: some exit risk | JUP at $5,000: exit looks clear |
   |---|---|
-  | ![TENEO token page at $1,000, 6.8% lost if price settles back](docs/screenshots/token-page-teneo-1000.png) | ![JUP token page at $5,000, 0.3% lost if price settles back](docs/screenshots/token-page-jup-5000.png) |
+  | ![TENEO token page at $1,000, 8.4% lost if price settles back](docs/screenshots/token-page-teneo-1000.png) | ![JUP token page at $5,000, 0.3% lost if price settles back](docs/screenshots/token-page-jup-5000.png) |
 
   Both screenshots were taken on 2026-12-13.
 
@@ -59,7 +59,7 @@ Exit Check runs a real sell transaction against current mainnet state without si
 
 Results measured on 2026-12-13:
 
-- A real TENEO holder selling $1,000 received 16.57 SOL in the simulation. Jupiter's quote was 16.57 SOL.
+- A real TENEO holder selling $1,000 received 16.42 SOL in the simulation. Jupiter's quote was 16.41 SOL.
 - A frozen PYUSD account's sell reverted with `AccountFrozen` (`Custom 17`). PYUSD is a Token-2022 mint.
 
 Exit Check handles Token-2022 in three places. The wallet scan lists accounts of both token programs. The search box routes a Token-2022 mint to its token page. The simulation runs the token's own program, so a freeze or a transfer hook that blocks the sale makes the simulation fail.
