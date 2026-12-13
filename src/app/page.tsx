@@ -7,6 +7,7 @@ const EXAMPLES = [
   { symbol: "JUP", mint: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" },
   { symbol: "BERN", mint: "CKfatsPMUf8SkiURsDXs7eK6GWb4Jsd6UDbs7twMCWxo" },
 ] as const;
+const EXAMPLE_WALLET = "5JTAL2eenHvPTCjS2FXkWTTCj1PZw3rViZrqeiFD3XDi";
 
 export default function Home() {
   return (
@@ -17,8 +18,9 @@ export default function Home() {
           Know your real exit before you buy.
         </h1>
         <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-muted">
-          Paste a Solana token. Exit Check quotes the buy and the sell at your
-          size, so you see what you would really get back.
+          Paste a Solana token or a wallet. Exit Check quotes the buy and the
+          sell at your size and simulates the sale on mainnet, so you see what
+          you would really get back.
         </p>
         <div className="mt-8 w-full max-w-[600px]">
           <SearchBar size="hero" autoFocus />
@@ -34,6 +36,12 @@ export default function Home() {
               {e.symbol}
             </Link>
           ))}
+          <Link
+            href={`/w/${EXAMPLE_WALLET}`}
+            className="radius-pill bg-brand-soft px-4 py-2 font-bold text-brand shadow-bar hover:bg-brand hover:text-card"
+          >
+            Check a wallet
+          </Link>
         </div>
       </div>
     </>

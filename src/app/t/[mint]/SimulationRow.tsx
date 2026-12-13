@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { TokenSim } from "@/domain/simResult";
 import { count, shortMint, sol, usd, usdAmount } from "@/lib/format";
 import { SIM_GAP_TEXT, solscanAccount } from "@/lib/simCopy";
-import { Bar } from "./Skeleton";
+import { Bar } from "@/components/Skeleton";
 
 // The mainnet sell simulation for the selected size. Keyed on the size so a
 // new size shows the skeleton again instead of the last size's answer.

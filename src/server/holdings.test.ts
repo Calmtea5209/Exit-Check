@@ -5,7 +5,7 @@ import { MAX_PRICED_MINTS } from "@/domain/holdings";
 import type { Mint } from "@/domain/types";
 import { createHoldingsScanner, type HoldingsDeps } from "./holdings";
 import type { TokenAccount } from "./rpc";
-import { TOKEN_2022_PROGRAM, TOKEN_PROGRAM } from "./rpc";
+import { TOKEN_2022_PROGRAM, TOKEN_PROGRAM } from "@/domain/address";
 
 const OWNER = "5JTAL2eenHvPTCjS2FXkWTTCj1PZw3rViZrqeiFD3XDi";
 const WSOL = "So11111111111111111111111111111111111111112";

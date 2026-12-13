@@ -1,14 +1,15 @@
 import "server-only";
+import { TOKEN_2022_PROGRAM, TOKEN_PROGRAM } from "@/domain/address";
 import { collectHeld, type HeldToken, type Holding, type Omitted, rankHoldings } from "@/domain/holdings";
 import type { ExitCheck, Mint, SellSim } from "@/domain/types";
 import { parseMint } from "@/domain/types";
 import { type CoinGeckoClient, coingecko } from "./coingecko";
 import { computeExit } from "./exitCheck";
 import { quote, SOL_MINT, USDC_MINT } from "./jupiter";
-import { rpc, type RpcClient, TOKEN_2022_PROGRAM, TOKEN_PROGRAM } from "./rpc";
+import { rpc, type RpcClient } from "./rpc";
 import { simulateSell } from "./simulate";
 
-const SIMULATED_POSITIONS = 5;
+export const SIMULATED_POSITIONS = 5;
 const ONE_SOL = BigInt(1_000_000_000);
 // Each exit check costs 3 Jupiter quotes; 20 of them take about 8 s.
 const MAX_EXIT_QUOTES = 20;

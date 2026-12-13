@@ -4,7 +4,7 @@ import { Card } from "@/components/Card";
 import type { ExitCheck, Mint } from "@/domain/types";
 import { THRESHOLDS } from "@/domain/verdict";
 import { signedPct, usd as dollars, usdShort } from "@/lib/format";
-import { Bar } from "./Skeleton";
+import { Bar } from "@/components/Skeleton";
 
 const SIZE_PRESETS = [500, 1000, 5000, 10000] as const;
 

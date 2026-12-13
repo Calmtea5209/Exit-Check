@@ -11,7 +11,7 @@ import { simulateForToken } from "@/server/simulate";
 import { getSnapshot } from "@/server/snapshot";
 import { MarketCard } from "./MarketCard";
 import { SizeCard } from "./SizeCard";
-import { Bar } from "./Skeleton";
+import { Bar } from "@/components/Skeleton";
 import { VerdictCard } from "./VerdictCard";
 
 const DEFAULT_USD = 5000;
@@ -119,7 +119,10 @@ function UnknownToken({ mint, symbol }: { mint: Mint; symbol?: string }) {
           mint address, not a wallet or a pool.
         </>
       }
-      actions={[{ href: "/", label: "Search another token" }]}
+      actions={[
+        { href: "/", label: "Search another token" },
+        { href: `/w/${mint}`, label: "Check it as a wallet" },
+      ]}
     />
   );
 }

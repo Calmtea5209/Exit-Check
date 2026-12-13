@@ -5,7 +5,7 @@ import type { ExitCheck, TokenSnapshot } from "@/domain/types";
 import { dexName, pct, price, shortMint } from "@/lib/format";
 import { explain, look, TONE_CLASS } from "./explain";
 import { Gauge } from "./Gauge";
-import { Bar } from "./Skeleton";
+import { Bar } from "@/components/Skeleton";
 
 // A loss of this fraction fills the whole arc.
 const GAUGE_FULL = 0.5;

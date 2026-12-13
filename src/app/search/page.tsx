@@ -9,6 +9,7 @@ import { TokenAvatar } from "@/components/TokenAvatar";
 import { parseMint } from "@/domain/types";
 import { dexName, usdCompact } from "@/lib/format";
 import { hitsFromPools, sameNameCount, type SearchHit } from "@/lib/searchResults";
+import { pageForAddress } from "@/server/addressRoute";
 import { coingecko } from "@/server/coingecko";
 
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
@@ -26,10 +27,11 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 async function Results({ query }: { query: Promise<string> }) {
   const q = await query;
   if (!q) redirect("/");
-  const mint = parseMint(q);
-  if (mint) redirect(`/t/${mint}`);
-
+  // The API clients read the clock for their caches and limiters, so this render is request-time.
   await io();
+  const address = parseMint(q);
+  if (address) redirect(await pageForAddress(address));
+
   const cg = coingecko();
   const found = await cg.searchPools(q);
   if (!found.ok) {

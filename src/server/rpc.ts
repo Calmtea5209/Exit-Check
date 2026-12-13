@@ -12,9 +12,6 @@ const PUBLIC_SPACING_MS = 260;
 const TIMEOUT_MS = 15_000;
 const BACKOFF_MS = [1_000, 2_000, 4_000];
 
-export const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
-export const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
-
 export type RpcError =
   | { kind: "network"; method: string; message: string }
   | { kind: "rate_limited"; method: string }
@@ -104,6 +101,16 @@ const simulation = z
   }));
 export type Simulation = z.output<typeof simulation>;
 
+// jsonParsed decodes token-program accounts, so a mint reads as type "mint".
+// Other programs' data comes back as [base64, encoding] and has no type.
+const parsedData = z.object({ parsed: z.object({ type: z.string() }) });
+const accountInfo = z
+  .object({ value: z.object({ owner: z.string(), data: z.unknown() }).nullable() })
+  .transform(({ value }) =>
+    value ? { owner: value.owner, parsedType: parsedData.safeParse(value.data).data?.parsed.type ?? null } : null,
+  );
+export type AccountInfo = z.output<typeof accountInfo>;
+
 export type RpcDeps = {
   url: string;
   fetch?: typeof fetch;
@@ -182,6 +189,10 @@ export function createRpcClient({
     // call covers SPL and Token-2022. A program filter lists one program.
     tokenAccountsByOwner: (owner: string, filter: { mint: string } | { programId: string }) =>
       call("getTokenAccountsByOwner", [owner, filter, { encoding: "jsonParsed" }], tokenAccounts),
+
+    // Null when the account does not exist, as for a wallet that never held SOL.
+    accountInfo: (address: string) =>
+      call("getAccountInfo", [address, { encoding: "jsonParsed" }], accountInfo),
 
     // Never signs and never broadcasts: the node swaps in a fresh blockhash.
     simulateTransaction: (txBase64: string) =>
