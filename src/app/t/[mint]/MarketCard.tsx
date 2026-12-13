@@ -1,8 +1,9 @@
 import { Card } from "@/components/Card";
+import type { TokenSim } from "@/domain/simResult";
 import type { Mint, TokenSnapshot } from "@/domain/types";
 import { THRESHOLDS } from "@/domain/verdict";
 import { count, dexName, multiple, oneDecimal, usdCompact } from "@/lib/format";
-import { SimulationSlot } from "./SimulationSlot";
+import { SimulationRow } from "./SimulationRow";
 
 const HONEYPOT_TEXT: Record<TokenSnapshot["honeypot"], string> = {
   yes: "flagged",
@@ -10,7 +11,17 @@ const HONEYPOT_TEXT: Record<TokenSnapshot["honeypot"], string> = {
   unknown: "not rated",
 };
 
-export function MarketCard({ snapshot: s, mint }: { snapshot: TokenSnapshot; mint: Mint }) {
+export function MarketCard({
+  snapshot: s,
+  mint,
+  usd,
+  sim,
+}: {
+  snapshot: TokenSnapshot;
+  mint: Mint;
+  usd: number;
+  sim: Promise<TokenSim>;
+}) {
   const buyers = sum(s.pools.map((p) => p.buyers24));
   const sellers = sum(s.pools.map((p) => p.sellers24));
   const dexes = new Set(s.pools.map((p) => p.dex));
@@ -67,8 +78,8 @@ export function MarketCard({ snapshot: s, mint }: { snapshot: TokenSnapshot; min
         )}
       </p>
       <div className="mt-5 flex flex-col gap-4 desk:flex-row desk:items-center">
-        <div className="flex-1">
-          <SimulationSlot />
+        <div className="min-w-0 flex-1">
+          <SimulationRow sim={sim} usd={usd} />
         </div>
         <a
           href={`https://jup.ag/swap/SOL-${mint}`}

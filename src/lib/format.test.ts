@@ -7,7 +7,10 @@ import {
   price,
   shortMint,
   signedPct,
+  sol,
+  tokens,
   usd,
+  usdAmount,
   usdCompact,
   usdShort,
 } from "./format";
@@ -23,6 +26,18 @@ describe("format", () => {
     expect(usdCompact(0)).toBe("$0");
     expect(usdShort(500)).toBe("$500");
     expect(usdShort(10_000)).toBe("$10k");
+  });
+
+  it("keeps fractions of a cent and of a SOL readable", () => {
+    expect(usdAmount(2350.4)).toBe("$2,350");
+    expect(usdAmount(0.0072)).toBe("$0.007");
+    expect(sol(81.936586796)).toBe("81.94 SOL");
+    expect(sol(0.977344896)).toBe("0.98 SOL");
+    expect(sol(0.000050169)).toBe("0.00005 SOL");
+    expect(tokens(336_973_625.08)).toBe("337M");
+    expect(tokens(4790.965)).toBe("4,790.97");
+    expect(tokens(12)).toBe("12");
+    expect(tokens(0.00123)).toBe("0.0012");
   });
 
   it("keeps two significant digits on tiny prices", () => {

@@ -30,6 +30,27 @@ export function usdCompact(n: number): string {
   return `${sign}$${a.toPrecision(1)}`;
 }
 
+// $3,665 from a dollar up, $0.007 below: proceeds that can be a fraction of a cent.
+export function usdAmount(n: number): string {
+  return Math.abs(n) >= 1 ? usd(n) : usdCompact(n);
+}
+
+const twoDecimals = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const twoSignificant = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 2 });
+
+// 81.94 SOL, 0.98 SOL, 0.00005 SOL
+export function sol(n: number): string {
+  return `${n >= 1 || n === 0 ? twoDecimals.format(n) : twoSignificant.format(n)} SOL`;
+}
+
+// A token balance: 336.97M, 4,790.97, 0.0012
+export function tokens(n: number): string {
+  if (n >= 1e9) return `${oneDecimalFormat.format(n / 1e9)}B`;
+  if (n >= 1e6) return `${oneDecimalFormat.format(n / 1e6)}M`;
+  if (n >= 1 || n === 0) return twoDecimals.format(n).replace(/\.00$/, "");
+  return twoSignificant.format(n);
+}
+
 // $1k, $5k, $500: the size presets.
 export function usdShort(n: number): string {
   return n >= 1e3 ? `$${oneDecimalFormat.format(n / 1e3)}k` : `$${whole.format(n)}`;

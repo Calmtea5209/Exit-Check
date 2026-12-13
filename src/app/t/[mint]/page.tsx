@@ -3,9 +3,11 @@ import { Suspense } from "react";
 import { Card } from "@/components/Card";
 import { EmptyState } from "@/components/EmptyState";
 import { Nav } from "@/components/Nav";
+import type { TokenSim } from "@/domain/simResult";
 import { type ExitCheck, type Mint, parseMint } from "@/domain/types";
 import { shortMint } from "@/lib/format";
 import { computeExit } from "@/server/exitCheck";
+import { simulateForToken } from "@/server/simulate";
 import { getSnapshot } from "@/server/snapshot";
 import { MarketCard } from "./MarketCard";
 import { SizeCard } from "./SizeCard";
@@ -66,6 +68,12 @@ async function Token({
     usd,
     message: String(e),
   }));
+  // About 2 s: a real recent buyer selling about `usd` worth on mainnet.
+  const sim: Promise<TokenSim> = simulateForToken(mint, usd).catch(() => ({
+    kind: "unavailable",
+    reason: "rpc_error",
+    message: "the simulation threw",
+  }));
 
   return (
     <div className="flex flex-col gap-5">
@@ -73,7 +81,7 @@ async function Token({
         <VerdictCard snapshot={s} exit={exit} usd={usd} />
         <SizeCard mint={mint} usd={usd} exit={exit} />
       </div>
-      <MarketCard snapshot={s} mint={mint} />
+      <MarketCard snapshot={s} mint={mint} usd={usd} sim={sim} />
     </div>
   );
 }
