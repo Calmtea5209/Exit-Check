@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Card } from "@/components/Card";
 import { Nav } from "@/components/Nav";
 import { SearchBar } from "@/components/SearchBar";
 
@@ -18,9 +19,9 @@ export default function Home() {
           Know your real exit before you buy.
         </h1>
         <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-muted">
-          Paste a Solana token or a wallet. Exit Check quotes the buy and the
-          sell at your size and simulates the sale on mainnet, so you see what
-          you would really get back.
+          Check a Solana token before you buy it, or paste a wallet to see what
+          its bags really sell for. Exit Check simulates the sale on mainnet, so
+          you see what you would really get back.
         </p>
         <div className="mt-8 w-full max-w-[600px]">
           <SearchBar size="hero" autoFocus />
@@ -43,7 +44,57 @@ export default function Home() {
             Check a wallet
           </Link>
         </div>
+        <CaseStudy />
       </div>
     </>
+  );
+}
+
+// A dated snapshot, read off the live wallet page on the day. Static, so the
+// home page spends no API calls.
+function CaseStudy() {
+  return (
+    <Card className="mt-12 w-full max-w-[760px] text-left desk:mt-16">
+      <p className="text-[13px] font-semibold text-muted">Case study · snapshot from 13 Dec 2026</p>
+      <h2 className="mt-1 text-[22px] leading-snug font-extrabold">
+        We scanned a real trader&apos;s wallet.
+      </h2>
+      <dl className="mt-5 grid gap-x-2.5 desk:grid-cols-3">
+        <CaseTile label="CoinGecko valued it at" value="$16,366" hint="across 31 positions" />
+        <CaseTile
+          label="Selling its 5 largest positions on Solana mainnet (simulated) returns"
+          value="$6,042"
+          hint="CoinGecko says $16,271"
+        />
+        <CaseTile
+          label="3 look-alike tokens worth $9,481 on paper sell for"
+          value="under 1¢"
+          hint="each, simulated on mainnet"
+          danger
+        />
+      </dl>
+      <div className="mt-5 flex flex-col gap-4 desk:flex-row desk:items-center desk:justify-between">
+        <p className="text-[13px] leading-relaxed text-muted">
+          Balances and prices have moved since. The live page scans it again.
+        </p>
+        <Link
+          href={`/w/${EXAMPLE_WALLET}`}
+          className="radius-control shrink-0 bg-brand px-5 py-3 text-center text-[15px] font-bold text-card hover:bg-ink"
+        >
+          See this wallet live
+        </Link>
+      </div>
+    </Card>
+  );
+}
+
+function CaseTile({ label, value, hint, danger = false }: { label: string; value: string; hint: string; danger?: boolean }) {
+  return (
+    // Subgrid rows line the three values up however the labels wrap.
+    <div className="radius-control row-span-3 mb-2.5 grid grid-rows-subgrid gap-0 bg-bg px-3.5 py-3 desk:mb-0">
+      <dt className="text-xs leading-snug font-semibold text-muted">{label}</dt>
+      <dd className={`num mt-2 self-end text-[28px] leading-tight font-extrabold ${danger ? "text-danger" : ""}`}>{value}</dd>
+      <dd className="text-xs leading-snug text-muted">{hint}</dd>
+    </div>
   );
 }
