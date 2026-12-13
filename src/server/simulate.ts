@@ -1,11 +1,6 @@
 import "server-only";
 import { lamportsForUsd } from "@/domain/metrics";
-import {
-  classifySimulation,
-  isSlippageRevert,
-  type SimVerdict,
-  type TokenSim,
-} from "@/domain/simResult";
+import { classifySimulation, isSlippageRevert, type TokenSim } from "@/domain/simResult";
 import type { Mint, SellSim } from "@/domain/types";
 import { type CoinGeckoClient, coingecko } from "./coingecko";
 import {
@@ -37,7 +32,8 @@ export type SimDeps = {
 };
 
 export function createSimulator({ rpc, swap, quote, cg, now = Date.now }: SimDeps) {
-  async function trySell(owner: string, mint: Mint, amountRaw: bigint): Promise<SimVerdict> {
+  // Sells `amountRaw` of `owner`'s tokens on mainnet state, without a signature.
+  async function simulateSell(owner: string, mint: Mint, amountRaw: bigint): Promise<SellSim> {
     for (let attempt = 1; ; attempt++) {
       const q = await swap.quoteForSwap(mint, SOL_MINT, amountRaw, SLIPPAGE_BPS);
       if (q.kind !== "ok") return { kind: "unavailable", reason: q.kind };
@@ -50,14 +46,6 @@ export function createSimulator({ rpc, swap, quote, cg, now = Date.now }: SimDep
         return verdict;
       }
     }
-  }
-
-  // Sells `amountRaw` of `owner`'s tokens on mainnet state, without a signature.
-  async function simulateSell(owner: string, mint: Mint, amountRaw: bigint): Promise<SellSim> {
-    const v = await trySell(owner, mint, amountRaw);
-    // SellSim has no variant for an owner who cannot pay the fee. The swap
-    // never ran, so it is a gap in the simulation, not a revert.
-    return v.kind === "owner_unfunded" ? { kind: "unavailable", reason: "rpc_error" } : v;
   }
 
   // Raw token balance of each recent buyer of the main pool that still holds.
@@ -107,6 +95,7 @@ export function createSimulator({ rpc, swap, quote, cg, now = Date.now }: SimDep
     const { inAmount, outAmount } = probe.quote;
     if (outAmount === ZERO) return gap("quote_error", "probe bought zero tokens");
     return {
+      solUsd,
       tokensForUsd: (usdLamports * outAmount) / inAmount,
       usdPerRaw: (Number(inAmount) / Number(outAmount) / 1e9) * solUsd,
     };
@@ -121,14 +110,15 @@ export function createSimulator({ rpc, swap, quote, cg, now = Date.now }: SimDep
 
     for (const { owner, amountRaw } of holders.slice(0, MAX_OWNERS_TRIED)) {
       const tokensSoldRaw = amountRaw < sizing.tokensForUsd ? amountRaw : sizing.tokensForUsd;
-      const v = await trySell(owner, mint, tokensSoldRaw);
-      if (v.kind === "owner_unfunded") continue;
+      const sim = await simulateSell(owner, mint, tokensSoldRaw);
+      if (sim.kind === "unavailable" && sim.reason === "owner_unfunded") continue;
       return {
         kind: "simulated",
         owner,
         tokensSoldRaw,
         usdApprox: Number(tokensSoldRaw) * sizing.usdPerRaw,
-        sim: v,
+        solUsd: sizing.solUsd,
+        sim,
       };
     }
     return gap("no_funded_holder", "no holder tried had enough SOL to pay the fee");

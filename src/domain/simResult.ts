@@ -31,9 +31,6 @@ const FEE_PAYER_ERRORS = [
 // a sell only the owner pays through the System program.
 const SYSTEM_SHORT_OF_LAMPORTS = "Program 11111111111111111111111111111111 failed: custom program error: 0x1";
 
-// A SellSim, or an owner too poor in SOL to try the sale at all.
-export type SimVerdict = SellSim | { kind: "owner_unfunded"; error: string };
-
 const LOGS_TAIL = 3;
 const LAMPORTS_PER_SOL = 1e9;
 
@@ -43,12 +40,12 @@ export function classifySimulation(
   owner: string,
   quotedLamports: bigint,
   simulatedAt: number,
-): SimVerdict {
+): SellSim {
   const { err, logs, unitsConsumed, balances } = report;
   if (err !== null) {
     const error = typeof err === "string" ? err : JSON.stringify(err);
     if (FEE_PAYER_ERRORS.includes(errorName(err)) || logs.includes(SYSTEM_SHORT_OF_LAMPORTS)) {
-      return { kind: "owner_unfunded", error };
+      return { kind: "unavailable", reason: "owner_unfunded" };
     }
     return { kind: "reverted", error, logsTail: logs.slice(-LOGS_TAIL) };
   }
@@ -93,6 +90,7 @@ export type TokenSim =
       owner: string;
       tokensSoldRaw: bigint;
       usdApprox: number;
+      solUsd: number; // the SOL price the sizing used, to show proceeds in USD
       sim: SellSim;
     }
   | { kind: "unavailable"; reason: TokenSimGap; message: string };

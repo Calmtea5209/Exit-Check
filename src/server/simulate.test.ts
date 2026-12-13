@@ -180,17 +180,17 @@ describe("simulateSell classification", () => {
     expect(h.simulations()).toHaveLength(1);
   });
 
-  it("reads an owner who cannot pay the fee as unavailable, never reverted", async () => {
+  it("reads an owner who cannot pay the fee as unavailable owner_unfunded, never reverted", async () => {
     expect(await sell(harness({ sims: { [HOLDER]: [ok(simUnfunded)] } }))).toEqual({
       kind: "unavailable",
-      reason: "rpc_error",
+      reason: "owner_unfunded",
     });
   });
 
-  it("reads an owner who cannot fund the temporary wSOL account as unavailable, never reverted", async () => {
+  it("reads an owner who cannot fund the temporary wSOL account as unavailable owner_unfunded, never reverted", async () => {
     const owner = simUnfundedRent.owner;
     const result = await sell(harness({ sims: { [owner]: [ok(simUnfundedRent.reply)] } }), owner);
-    expect(result).toEqual({ kind: "unavailable", reason: "rpc_error" });
+    expect(result).toEqual({ kind: "unavailable", reason: "owner_unfunded" });
   });
 
   it.each<[string, HttpReply]>([
@@ -234,6 +234,7 @@ describe("simulateForToken owner selection", () => {
     expect(result.owner).toBe(HOLDER);
     expect(result.tokensSoldRaw < HOLDER_BALANCE).toBe(true);
     expect(result.usdApprox).toBeCloseTo(100, 6);
+    expect(result.solUsd).toBe(Number(solUsdc.outAmount) / 1e6);
     expect(result.sim.kind).toBe("ok");
   });
 

@@ -94,7 +94,9 @@ export type SellSim =
     }
   // The transaction itself failed: honeypot, frozen account or transfer hook.
   | { kind: "reverted"; error: string; logsTail: string[] }
-  | { kind: "unavailable"; reason: "no_route" | "rpc_error" | "quote_error" };
+  // The swap never ran. owner_unfunded: the owner has too little SOL to pay
+  // the fee or open the temporary wSOL account, which says nothing about the token.
+  | { kind: "unavailable"; reason: "no_route" | "rpc_error" | "quote_error" | "owner_unfunded" };
 
 export type Position = {
   mint: Mint;
