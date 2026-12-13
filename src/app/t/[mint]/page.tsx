@@ -145,7 +145,7 @@ function TokenSkeleton() {
           <Bar className="h-3.5 w-20" />
         </Card>
       </div>
-      <Card className="min-h-[267px]">
+      <Card className="min-h-[305px]">
         <Bar className="h-4 w-28" />
       </Card>
     </div>

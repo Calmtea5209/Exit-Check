@@ -102,8 +102,8 @@ function SummaryCard({ owner, summary: s, solUsd }: { owner: string; summary: Wa
                 </small>
               </p>
               <p className="num mt-1 text-sm text-muted">
-                {sol(s.proceeds.sol)} from selling them on Solana mainnet, simulated, nothing sent.
-                CoinGecko values them at {usd(s.simulatedValueUsd)}.
+                {sol(s.proceeds.sol)} from selling {s.simulated === 1 ? "it" : "them"} on Solana mainnet, simulated,
+                nothing sent. CoinGecko values {s.simulated === 1 ? "it" : "them"} at {usd(s.simulatedValueUsd)}.
               </p>
             </>
           ) : (
@@ -144,8 +144,8 @@ function UnsellableCallout({ summary: s }: { summary: WalletSummary }) {
           {n === 1 ? "1 position is priced, but not sellable at that price" : `${n} positions are priced, but not sellable at that price`}
         </h2>
         <p className="num mt-1 text-sm leading-relaxed text-ink">
-          CoinGecko values {n === 1 ? "it" : "them"} at {usd(s.unsellableValueUsd)}, yet a mainnet sell returns under
-          10% of that. A token can carry a well-known name and price while its own pools hold almost nothing.
+          CoinGecko values {n === 1 ? "it" : "them"} at {usd(s.unsellableValueUsd)}, yet selling on mainnet returns
+          under 10% of that, or fails outright. The price is real somewhere, just not for the tokens in this wallet.
         </p>
       </div>
     </section>
