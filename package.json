@@ -11,7 +11,9 @@
     "test": "vitest run",
     "check": "npm run lint && npm run typecheck && npm run test",
     "snap": "tsx --conditions=react-server scripts/snap.ts",
-    "exit": "tsx --conditions=react-server scripts/exit.ts"
+    "exit": "tsx --conditions=react-server scripts/exit.ts",
+    "sim": "tsx --conditions=react-server scripts/sim.ts",
+    "holdings": "tsx --conditions=react-server scripts/holdings.ts"
   },
   "dependencies": {
     "@solana/web3.js": "^1.99.0",
