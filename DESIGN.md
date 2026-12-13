@@ -1,28 +1,36 @@
 # Exit Check design spec
 
-Direction: **bright fintech app, cobalt** (chosen by the user 2026-12-13). The user rejected dark backgrounds, green accents and "AI-looking" designs. Do not use any of them.
+Direction: **bright fintech app, Tangerine & Navy**. The user chose this palette on 2026-12-13, replacing cobalt. The user rejected dark backgrounds, green accents and "AI-looking" designs. Do not use any of them.
 
-- Visual target: `docs/design/target-token-page.png`
+- Visual target: `docs/design/target-token-page.png`. It shows the layout in the old cobalt colours. Take the colours from this file.
 - Reference markup: `docs/design/prototype.html`. It is a throwaway prototype. Copy the look, not the code. In prototype.html, use variant `v1` only.
 
 ## Tokens (the only colours allowed)
 
 | Token | Value | Use |
 |---|---|---|
-| `bg` | `#F4F6FA` | page background |
-| `card` | `#FFFFFF` | cards, inputs, buttons on cards |
-| `ink` | `#0F1B3D` | primary text, dark buttons |
-| `muted` | `#6B7590` | labels, hints, secondary text |
-| `line` | `#E8ECF3` | borders, gauge track, dividers |
-| `brand` | `#2F5BEA` | the one accent: primary button, selected size, links, logo tile |
-| `brandSoft` | `#E8EEFE` | selected-size background, icon tiles |
-| `danger` | `#E5484D` | high-risk numbers, red verdict, gauge fill when red |
-| `dangerSoft` | `#FDECEC` | red verdict pill background |
-| `caution` | `#F5A524` | amber verdict |
-| `cautionSoft` | `#FEF4E2` | amber verdict pill background |
+| `bg` | `#FBF7F2` | page background, inner tiles |
+| `card` | `#FFFFFF` | cards, inputs, buttons on cards, text on `ink` |
+| `ink` | `#1A2238` | primary text, dark buttons, text on `brand` |
+| `muted` | `#65697C` | labels, hints, secondary text |
+| `line` | `#EFE7DC` | borders, gauge track, dividers |
+| `brand` | `#F26B1D` | the one accent, as a fill only: primary button, logo tile |
+| `brand-soft` | `#FEE9DC` | selected-size background, neutral icon tiles |
+| `brand-ink` | `#BF400C` | orange text and outlines: links, selected size, hover text, focus ring |
+| `clear` | `#2F4FA8` | clear verdict text, dot and gauge fill |
+| `clear-soft` | `#E6ECF8` | clear verdict pill, successful simulation tile |
+| `danger` | `#C81E4A` | high-risk numbers, red verdict, gauge fill when red |
+| `danger-soft` | `#FBE6EC` | red verdict pill, flagged wallet rows |
+| `caution` | `#D9A21B` | amber verdict dot and gauge fill |
+| `caution-soft` | `#FBF2D9` | amber verdict pill, notices |
 
-- A safe or clear verdict uses `brand` blue, **never green**.
-- Never use gradients. The only exception is the fallback token avatar circle, used when CoinGecko has no image.
+Every text and background pair passes WCAG AA, 4.5:1. `muted` and `brand-ink` are one step darker than the preview values (`#707489`, `#C2410C`), which failed on `danger-soft`, `bg` and `brand-soft`.
+
+- **`brand` is a fill, `brand-ink` is text.** White on `brand` is 3.05:1 and fails. A `brand` fill carries `ink` text. Orange text, an orange outline around text and the focus ring use `brand-ink`. The soft or selected state is `bg-brand-soft` with `text-brand-ink`. A dark button that turns `brand` on hover switches its text to `ink`.
+- **A clear verdict uses `clear`, never orange and never green.** Orange reads as a warning. The clear pill, dot, gauge fill and number use `clear` and `clear-soft`.
+- **`caution` is never text.** It is 2.3:1 on white. Use it for fills, strokes and dots only. Amber-tone text is `ink` on `caution-soft`.
+- Keep one accent hue, orange. `clear`, `danger` and `caution` are state colours, not accents.
+- Never use gradients. The only exception is the fallback token avatar circle, used when CoinGecko has no image. Its letter is `ink`.
 
 ## Type
 
@@ -42,15 +50,15 @@ Direction: **bright fintech app, cobalt** (chosen by the user 2026-12-13). The u
 ## Shape and depth
 
 - Radius scale: **cards 24px, controls 14px, pills and the search bar 999px**. No other radii.
-- Card shadow: `0 1px 2px rgba(15,27,61,.04), 0 8px 24px rgba(15,27,61,.06)`. Inner tiles use `bg` with no shadow.
+- Card shadow: `0 1px 2px rgba(26,34,56,.04), 0 8px 24px rgba(26,34,56,.06)`. Inner tiles use `bg` with no shadow.
 - Spacing: card padding 24px, grid gap 20px, page max-width 1080px.
 
 ## Token page layout (desktop)
 
-1. **Nav row**: logo tile plus "Exit Check" on the left, and a pill search bar (input plus brand "Check exit" button) on the right.
+1. **Nav row**: logo tile plus "Exit Check" on the left, and a pill search bar (input plus a `brand` "Check exit" button with `ink` text) on the right.
 2. **Hero row**, two columns, 1.25fr and 1fr:
    - **Verdict card**: avatar, name, mint·dex·price, and a verdict pill. Below them sit a semicircle gauge showing the round-trip-if-settles %, a one-line headline in plain English, and one explanatory sentence.
-   - **Size card**: size presets ($500 / $1k / $5k / $10k) as 14px-radius buttons, with the selected one in `brandSoft` and `brand`. Below them: "You'd get back at today's price", the hero number "of $X", the delta in `danger`, and two inner tiles (buy pushes price / selling all costs).
+   - **Size card**: size presets ($500 / $1k / $5k / $10k) as 14px-radius buttons, with the selected one in `brand-soft` and `brand-ink`. Below them: "You'd get back at today's price", the hero number "of $X", the delta in `danger`, and two inner tiles (buy pushes price / selling all costs).
 3. **Market check card**: 4 stats (turnover ×, pool depth, buyers/sellers 24h, top-10 %), each with a one-line hint. Then the mainnet simulation row (icon tile, sentence, dark "Open in Jupiter" button).
 4. **Footer**: "Data by CoinGecko API" link.
 
