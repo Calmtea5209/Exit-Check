@@ -4,23 +4,23 @@ See what you would get back from a Solana long-tail token before you buy it.
 
 Exit Check quotes the buy and the sell at your size. Then it simulates the sell on Solana mainnet as a real holder of the token. You see what a sale returns, not what a dashboard says the position is worth.
 
-[Live demo](LIVE_URL) · [3-minute video](VIDEO_URL)
+[Live demo](https://exit-check-gules.vercel.app) · [3-minute video](VIDEO_URL)
 
-![Wallet page for 5JTA…3XDi. CoinGecko values its 31 positions at $16,419. A simulated mainnet sale of the 5 largest returns $5,759.](docs/screenshots/wallet-page.png)
+![Wallet page for 5JTA…3XDi. CoinGecko values its 35 positions at $408,468. A simulated mainnet sale of the 5 largest returns $2,405.](docs/screenshots/wallet-page.png)
 
 ## The problem in one number
 
-**Volume is not depth.** On 2026-12-13, TENEO traded about 193 times its pool depth in 24 hours. It moved $9.1M of volume through $47.1k of pools. A $1,000 buy pushes the price about 4%. Selling those tokens back at today's price costs about another 4.6%.
+**Volume is not depth.** At 06:36 UTC on 2026-12-13, the pools of TENEO (`9TgE…PCZZ`) held $59.7k. By 14:25 UTC they held 6 cents. CoinGecko still showed $8.2M of 24-hour volume and a price of $0.00017. A real holder selling $1,000 of TENEO at that price receives 0.00027 SOL in a mainnet simulation, about 2 cents.
 
-**A price is not an exit.** On 2026-12-13, the trader wallet `5JTAL2eenHvPTCjS2FXkWTTCj1PZw3rViZrqeiFD3XDi` held 31 positions that CoinGecko valued at $16,419. A simulated mainnet sale of the 5 largest returns 99.15 SOL, about $5,759. CoinGecko values those 5 at $16,324. Three of the 5 are look-alikes. Each shares the name TENEO or TOWN with a liquid token but has its own mint. CoinGecko values the 3 at $9,481 combined. A simulated sale of each returns less than 1 cent.
+**A price is not an exit.** At 14:25 UTC on 2026-12-13, the trader wallet `5JTAL2eenHvPTCjS2FXkWTTCj1PZw3rViZrqeiFD3XDi` held 35 positions that CoinGecko valued at $408,468. A simulated mainnet sale of the 5 largest returns 41.90 SOL, about $2,405. CoinGecko values those 5 at $404,351. Four of the 5 carry the name TENEO or TOWN, but none is the liquid token of that name. CoinGecko values the 4 at $401,694 combined, $392,213 of it the TENEO above. A simulated sale of all 4 returns about 3 cents.
 
 ## What it does
 
 - **Token page.** Pick a size: $500, $1k, $5k, or $10k. Exit Check shows how far your buy pushes the price and what selling everything costs at today's price. It adds CoinGecko's market data and a mainnet simulation of a real holder who sells that amount.
 
-  | TENEO at $1,000: some exit risk | JUP at $5,000: exit looks clear |
+  | TENEO at $1,000: high exit risk | JUP at $5,000: exit looks clear |
   |---|---|
-  | ![TENEO token page at $1,000, 8.4% lost if price settles back](docs/screenshots/token-page-teneo-1000.png) | ![JUP token page at $5,000, 0.3% lost if price settles back](docs/screenshots/token-page-jup-5000.png) |
+  | ![TENEO token page at $1,000, 100.0% lost if price settles back](docs/screenshots/token-page-teneo-1000.png) | ![JUP token page at $5,000, 0.3% lost if price settles back](docs/screenshots/token-page-jup-5000.png) |
 
   Both screenshots were taken on 2026-12-13.
 
@@ -52,14 +52,15 @@ A token page costs 2 CoinGecko calls (`info` and `pools`), and the simulation ad
 
 Exit Check runs a real sell transaction against current mainnet state without signing or sending it. You need no wallet, and the app holds no keys.
 
-1. **Find a real holder.** On the token page, Exit Check takes up to 6 recent buyers from the CoinGecko trades. It reads their balances with `getTokenAccountsByOwner` and starts with the largest holder. If that holder cannot pay the fee, it tries the next one. On the wallet page, the holder is the address you pasted.
+1. **Find a real holder.** On the token page, Exit Check takes the 6 buyers who bought the most in the CoinGecko trades, so the holder can usually cover the size you picked. It reads their balances with `getTokenAccountsByOwner` and starts with the largest holder. If that holder cannot pay the fee, it tries the next one. On the wallet page, the holder is the address you pasted.
 2. **Build the real swap.** Jupiter's `swap/v1/quote` prices the sale. Then `swap/v1/swap` builds an unsigned transaction with the holder as signer and fee payer. Exit Check checks that the fee payer is the holder.
 3. **Simulate it on mainnet.** The node runs `simulateTransaction` with `sigVerify: false` and `replaceRecentBlockhash: true`.
 4. **Read the result.** The SOL received is the change in the holder's native and wrapped SOL. A program error is `reverted`. An RPC or quote failure, or a holder who cannot pay the fee, is `unavailable`, so a network error never reads as "cannot sell".
 
 Results measured on 2026-12-13:
 
-- A real TENEO holder selling $1,000 received 16.42 SOL in the simulation. Jupiter's quote was 16.41 SOL.
+- A real JUP holder selling $5,000 received 86.98 SOL in the simulation. Jupiter's quote was 86.97 SOL.
+- A real TENEO holder selling $1,000 received 0.00027 SOL, after the token's pools emptied.
 - A frozen PYUSD account's sell reverted with `AccountFrozen` (`Custom 17`). PYUSD is a Token-2022 mint.
 
 Exit Check handles Token-2022 in three places. The wallet scan lists accounts of both token programs. The search box routes a Token-2022 mint to its token page. The simulation runs the token's own program, so a freeze or a transfer hook that blocks the sale makes the simulation fail.

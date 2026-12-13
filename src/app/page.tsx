@@ -55,16 +55,16 @@ export default function Home() {
 function CaseStudy() {
   return (
     <Card className="mt-12 w-full max-w-[760px] text-left desk:mt-16">
-      <p className="text-[13px] font-semibold text-muted">Case study · snapshot from 13 Dec 2026, 14:20 UTC</p>
+      <p className="text-[13px] font-semibold text-muted">Case study · snapshot from 13 Dec 2026, 14:25 UTC</p>
       <h2 className="mt-1 text-[22px] leading-snug font-extrabold">
         We scanned a real trader&apos;s wallet.
       </h2>
       <dl className="mt-5 grid gap-x-2.5 desk:grid-cols-3">
-        <CaseTile label="CoinGecko valued it at" value="$408,552" hint="across 35 positions" />
+        <CaseTile label="CoinGecko valued it at" value="$408,468" hint="across 35 positions" />
         <CaseTile
           label="Selling its 5 largest positions on Solana mainnet (simulated) returns"
-          value="$1,763"
-          hint="CoinGecko says $403,599"
+          value="$2,405"
+          hint="CoinGecko says $404,351"
         />
         <CaseTile
           label="4 of those 5, which CoinGecko values at $401,694 in total, sell for"
@@ -75,7 +75,7 @@ function CaseStudy() {
       </dl>
       <div className="mt-5 flex flex-col gap-4 desk:flex-row desk:items-center desk:justify-between">
         <p className="text-[13px] leading-relaxed text-muted">
-          The largest is TENEO. Its pools held $59.7k at 06:36 UTC and 6¢ by 14:20 UTC, yet CoinGecko still
+          The largest is TENEO. Its pools held $59.7k at 06:36 UTC and 6¢ by 14:25 UTC, yet CoinGecko still
           prices this wallet&apos;s TENEO at $392,213. Balances and prices have moved since. The live page scans
           it again.
         </p>
