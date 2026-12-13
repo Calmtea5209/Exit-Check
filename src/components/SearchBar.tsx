@@ -12,28 +12,39 @@ export function SearchBar({
     <form
       action={search}
       role="search"
-      className={`radius-pill flex w-full items-center gap-2 bg-card shadow-bar focus-within:outline-2 focus-within:outline-brand ${
+      // One ring for the whole pill. The input inside draws none of its own.
+      className={`radius-pill flex w-full items-center gap-2 bg-card shadow-bar focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand ${
         hero ? "p-2 pl-6" : "p-1.5 pl-[18px] desk:w-[520px]"
       }`}
     >
       <label htmlFor={`q-${size}`} className="sr-only">
-        Token name, symbol or address
+        Token name, token address or wallet address
       </label>
-      <input
-        id={`q-${size}`}
-        name="q"
-        type="text"
-        required
-        placeholder="Search a token or paste its address"
-        autoComplete="off"
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
-        autoFocus={autoFocus}
-        className={`min-w-0 flex-1 bg-transparent font-medium text-ink outline-none placeholder:text-muted focus-visible:outline-none ${
-          hero ? "text-base" : "text-sm"
-        }`}
-      />
+      <div className="relative flex min-w-0 flex-1 items-center">
+        <input
+          id={`q-${size}`}
+          name="q"
+          type="text"
+          required
+          // The visible placeholder is the span below, so it can be shorter on phones.
+          placeholder=" "
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          autoFocus={autoFocus}
+          className={`peer w-full bg-transparent font-medium text-ink outline-none ${hero ? "text-base" : "text-sm"}`}
+        />
+        <span
+          aria-hidden
+          className={`pointer-events-none absolute inset-y-0 left-0 flex items-center truncate font-medium text-muted peer-[:not(:placeholder-shown)]:hidden ${
+            hero ? "text-base" : "text-sm"
+          }`}
+        >
+          <span className="desk:hidden">Token or wallet address</span>
+          <span className="hidden desk:inline">Search a token, or paste any address</span>
+        </span>
+      </div>
       <button
         type="submit"
         className={`radius-pill shrink-0 bg-brand font-bold text-card hover:bg-ink ${
