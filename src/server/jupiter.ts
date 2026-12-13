@@ -88,7 +88,10 @@ export function createJupiterClient({
     } catch (e) {
       return { kind: "quote_error", message: `request failed: ${String(e)}` };
     }
-    if (res.status === 429) return "rate_limited";
+    if (res.status === 429) {
+      await res.body?.cancel();
+      return "rate_limited";
+    }
 
     const json: unknown = await res.json().catch(() => null);
     if (res.ok) {
