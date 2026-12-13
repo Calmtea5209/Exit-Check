@@ -60,11 +60,11 @@ function CaseStudy() {
         We scanned a real trader&apos;s wallet.
       </h2>
       <dl className="mt-5 grid gap-x-2.5 desk:grid-cols-3">
-        <CaseTile label="CoinGecko valued it at" value="$16,366" hint="across 31 positions" />
+        <CaseTile label="CoinGecko valued it at" value="$16,419" hint="across 31 positions" />
         <CaseTile
           label="Selling its 5 largest positions on Solana mainnet (simulated) returns"
-          value="$6,042"
-          hint="CoinGecko says $16,271"
+          value="$5,759"
+          hint="CoinGecko says $16,324"
         />
         <CaseTile
           label="3 look-alike tokens CoinGecko values at $9,481 in total sell for"
