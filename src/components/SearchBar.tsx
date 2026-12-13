@@ -13,7 +13,7 @@ export function SearchBar({
       action={search}
       role="search"
       // One ring for the whole pill. The input inside draws none of its own.
-      className={`radius-pill flex w-full items-center gap-2 bg-card shadow-bar focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand ${
+      className={`radius-pill flex w-full items-center gap-2 bg-card shadow-bar focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-ink ${
         hero ? "p-2 pl-6" : "p-1.5 pl-[18px] desk:w-[520px]"
       }`}
     >
@@ -47,7 +47,7 @@ export function SearchBar({
       </div>
       <button
         type="submit"
-        className={`radius-pill shrink-0 bg-brand font-bold text-card hover:bg-ink ${
+        className={`radius-pill shrink-0 bg-brand font-bold text-ink hover:bg-ink hover:text-card ${
           hero ? "px-6 py-3 text-[15px]" : "px-[18px] py-2.5 text-sm"
         }`}
       >

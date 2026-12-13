@@ -27,7 +27,7 @@ export function SizeCard({
             href={`/t/${mint}?usd=${p}`}
             scroll={false}
             aria-current={p === usd ? "true" : undefined}
-            className="radius-control num border-[1.5px] border-line bg-card py-2.5 text-center text-sm leading-[18px] font-bold hover:border-brand aria-[current]:border-brand aria-[current]:bg-brand-soft aria-[current]:text-brand"
+            className="radius-control num border-[1.5px] border-line bg-card py-2.5 text-center text-sm leading-[18px] font-bold hover:border-brand-ink aria-[current]:border-brand-ink aria-[current]:bg-brand-soft aria-[current]:text-brand-ink"
           >
             {usdShort(p)}
           </Link>
@@ -49,7 +49,7 @@ async function SizeResult({ exit: pending, mint }: { exit: Promise<ExitCheck>; m
       <Result
         hero={<p className="text-[22px] leading-[52px] font-extrabold">Couldn&apos;t get a quote right now</p>}
         delta={
-          <a href={`/t/${mint}?usd=${exit.usd}`} className="text-[15px] font-bold text-brand underline underline-offset-2">
+          <a href={`/t/${mint}?usd=${exit.usd}`} className="text-[15px] font-bold text-brand-ink underline underline-offset-2">
             Try again
           </a>
         }

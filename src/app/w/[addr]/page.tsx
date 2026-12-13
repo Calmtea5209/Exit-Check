@@ -73,7 +73,7 @@ function OwnerLine({ owner }: { owner: string }) {
           href={solscanAccount(owner)}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-brand underline underline-offset-2"
+          className="font-semibold text-brand-ink underline underline-offset-2"
         >
           Solscan
         </a>

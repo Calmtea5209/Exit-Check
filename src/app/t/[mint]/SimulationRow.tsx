@@ -30,7 +30,7 @@ async function SimResult({ sim: pending }: { sim: Promise<TokenSim> }) {
       target="_blank"
       rel="noopener noreferrer"
       title={owner}
-      className="num font-semibold text-brand underline underline-offset-2"
+      className="num font-semibold text-brand-ink underline underline-offset-2"
     >
       {shortMint(owner)}
     </a>

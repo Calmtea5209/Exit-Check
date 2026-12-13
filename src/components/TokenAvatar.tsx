@@ -27,7 +27,7 @@ export function TokenAvatar({
   return (
     <span
       aria-hidden
-      className="radius-pill grid shrink-0 place-items-center bg-[linear-gradient(135deg,#ffb86b,#ff6b9a)] font-extrabold text-card"
+      className="radius-pill grid shrink-0 place-items-center bg-[linear-gradient(135deg,#ffb86b,#ff6b9a)] font-extrabold text-ink"
       style={{ width: size, height: size, fontSize: size * 0.34 }}
     >
       {symbol.charAt(0).toUpperCase() || "?"}

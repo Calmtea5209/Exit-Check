@@ -90,7 +90,7 @@ function Row({ h, solUsd }: { h: Holding; solUsd: number | null }) {
       <div className="flex min-w-0 items-center gap-3">
         <TokenAvatar image={h.imageUrl} symbol={symbol} size={32} />
         <div className="min-w-0">
-          <Link href={`/t/${h.mint}`} className="block truncate text-[15px] font-extrabold hover:text-brand">
+          <Link href={`/t/${h.mint}`} className="block truncate text-[15px] font-extrabold hover:text-brand-ink">
             {symbol}
           </Link>
           <p className="num truncate text-xs text-muted" title={h.mint}>
@@ -116,7 +116,7 @@ function Row({ h, solUsd }: { h: Holding; solUsd: number | null }) {
         href={`https://jup.ag/swap/${h.mint}-SOL`}
         target="_blank"
         rel="noopener noreferrer"
-        className="radius-control col-start-2 row-start-1 justify-self-end border-[1.5px] border-line bg-card px-3 py-2 text-center text-xs font-bold whitespace-nowrap hover:border-brand hover:text-brand desk:col-start-auto desk:row-start-auto desk:w-[118px]"
+        className="radius-control col-start-2 row-start-1 justify-self-end border-[1.5px] border-line bg-card px-3 py-2 text-center text-xs font-bold whitespace-nowrap hover:border-brand-ink hover:text-brand-ink desk:col-start-auto desk:row-start-auto desk:w-[118px]"
       >
         Sell on Jupiter
       </a>

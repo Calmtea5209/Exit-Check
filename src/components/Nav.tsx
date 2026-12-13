@@ -7,7 +7,7 @@ export function Nav({ search = true }: { search?: boolean }) {
       <Link href="/" className="flex items-center gap-2.5 text-xl font-extrabold">
         <span
           aria-hidden
-          className="radius-control grid size-9 place-items-center bg-brand text-lg text-card"
+          className="radius-control grid size-9 place-items-center bg-brand text-lg text-ink"
         >
           ↗
         </span>

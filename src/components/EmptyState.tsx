@@ -20,7 +20,7 @@ export function EmptyState({
       <span
         aria-hidden
         className={`radius-control grid size-[46px] place-items-center text-lg font-extrabold ${
-          tone === "danger" ? "bg-danger-soft text-danger" : "bg-brand-soft text-brand"
+          tone === "danger" ? "bg-danger-soft text-danger" : "bg-brand-soft text-brand-ink"
         }`}
       >
         {tone === "danger" ? "!" : "?"}
@@ -32,7 +32,7 @@ export function EmptyState({
       <div className="flex flex-wrap gap-2">
         {actions.map((a, i) => {
           const className = `radius-control px-[18px] py-3 text-sm font-bold ${
-            i === 0 ? "bg-ink text-card hover:bg-brand" : "border-[1.5px] border-line bg-card hover:border-brand"
+            i === 0 ? "bg-ink text-card hover:bg-brand hover:text-ink" : "border-[1.5px] border-line bg-card hover:border-brand-ink"
           }`;
           return a.reload ? (
             <a key={a.href} href={a.href} className={className}>

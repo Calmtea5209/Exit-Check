@@ -32,14 +32,14 @@ export default function Home() {
             <Link
               key={e.mint}
               href={`/t/${e.mint}?usd=5000`}
-              className="radius-pill bg-card px-4 py-2 font-bold shadow-bar hover:text-brand"
+              className="radius-pill bg-card px-4 py-2 font-bold shadow-bar hover:text-brand-ink"
             >
               {e.symbol}
             </Link>
           ))}
           <Link
             href={`/w/${EXAMPLE_WALLET}`}
-            className="radius-pill bg-brand-soft px-4 py-2 font-bold text-brand shadow-bar hover:bg-brand hover:text-card"
+            className="radius-pill bg-brand-soft px-4 py-2 font-bold text-brand-ink shadow-bar hover:bg-brand hover:text-ink"
           >
             Check a wallet
           </Link>
@@ -79,7 +79,7 @@ function CaseStudy() {
         </p>
         <Link
           href={`/w/${EXAMPLE_WALLET}`}
-          className="radius-control shrink-0 bg-brand px-5 py-3 text-center text-[15px] font-bold text-card hover:bg-ink"
+          className="radius-control shrink-0 bg-brand px-5 py-3 text-center text-[15px] font-bold text-ink hover:bg-ink hover:text-card"
         >
           See this wallet live
         </Link>

@@ -80,7 +80,7 @@ async function VerdictBody({
         {exit.kind === "quote_error" && (
           <>
             {" "}
-            <a href={`/t/${snapshot.mint}?usd=${exit.usd}`} className="font-bold text-brand underline underline-offset-2">
+            <a href={`/t/${snapshot.mint}?usd=${exit.usd}`} className="font-bold text-brand-ink underline underline-offset-2">
               Try again
             </a>
           </>
