@@ -101,12 +101,20 @@ describe("quote", () => {
       sentAt.push(Date.now());
       return new Response(JSON.stringify(teneoSell), { status: 200 });
     });
-    const quote = createJupiterClient({ fetch, minSpacingMs: 40 });
-    await Promise.all([1, 2, 3].map((n) => quote(TENEO, SOL_MINT, BigInt(n))));
+    // Fake timers make the clock deterministic; real timers drift by a
+    // millisecond under load and made this test flaky.
+    vi.useFakeTimers();
+    try {
+      const quote = createJupiterClient({ fetch, minSpacingMs: 40 });
+      const all = Promise.all([1, 2, 3].map((n) => quote(TENEO, SOL_MINT, BigInt(n))));
+      await vi.runAllTimersAsync();
+      await all;
+    } finally {
+      vi.useRealTimers();
+    }
     expect(sentAt).toHaveLength(3);
     for (let i = 1; i < sentAt.length; i++) {
-      // Timers may fire a millisecond early.
-      expect(sentAt[i] - sentAt[i - 1]).toBeGreaterThanOrEqual(39);
+      expect(sentAt[i] - sentAt[i - 1]).toBeGreaterThanOrEqual(40);
     }
   });
 });
