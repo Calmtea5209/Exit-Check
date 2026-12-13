@@ -67,9 +67,9 @@ function CaseStudy() {
           hint="CoinGecko says $16,271"
         />
         <CaseTile
-          label="3 look-alike tokens worth $9,481 on paper sell for"
-          value="under 1¢"
-          hint="each, simulated on mainnet"
+          label="3 look-alike tokens CoinGecko values at $9,481 in total sell for"
+          value="under 1¢ each"
+          hint="about 2¢ for all three, simulated"
           danger
         />
       </dl>
