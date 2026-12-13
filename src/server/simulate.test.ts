@@ -27,7 +27,7 @@ const TENEO = "9TgEPgYkzwYHfm4fE7wuuYCqg5pAtKnb1dpq9pLgPCZZ" as Mint;
 // The holder the TENEO swap and simulation were recorded for.
 const HOLDER = swapTeneo.owner;
 const HOLDER_BALANCE = BigInt(tokenAccountsHolder.result.value[0].account.data.parsed.info.tokenAmount.amount);
-// Recent TENEO buyers in teneo-trades.json, newest first.
+// Recent TENEO buyers in teneo-trades.json.
 const BUYERS = [
   "5JTAL2eenHvPTCjS2FXkWTTCj1PZw3rViZrqeiFD3XDi",
   HOLDER,
@@ -266,10 +266,18 @@ describe("simulateForToken owner selection", () => {
     expect(result).toMatchObject({ kind: "simulated", owner: HOLDER, tokensSoldRaw: HOLDER_BALANCE });
   });
 
-  it("reads the balances of at most 6 recent buyers", async () => {
-    const h = harness();
+  it("reads the balances of the 6 recent buyers who bought the most", async () => {
+    // BUYERS[0] buys newest and least; each older buyer bought more.
+    const buy = teneoTrades.data.find((t) => t.attributes.to_token_address === TENEO)!;
+    const trades = {
+      data: BUYERS.map((trader, i) => ({
+        ...buy,
+        attributes: { ...buy.attributes, tx_from_address: trader, volume_in_usd: String(i + 1) },
+      })),
+    };
+    const h = harness({ trades });
     await h.simulateForToken(TENEO, 100);
-    expect(h.balanceReads().map((c) => c.owner)).toEqual(BUYERS.slice(0, 6));
+    expect(h.balanceReads().map((c) => c.owner)).toEqual(BUYERS.slice(1).reverse());
   });
 
   it("moves to the next holder when the largest cannot pay the fee", async () => {

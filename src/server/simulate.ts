@@ -60,8 +60,13 @@ export function createSimulator({ rpc, swap, quote, cg, now = Date.now }: SimDep
 
     const trades = await cg.poolTrades(main.address);
     if (!trades.ok) return gap("coingecko_error", `pool trades: ${trades.error.kind}`);
-    // Newest first. A buy of this token is any trade that ends in it.
-    const buyers = [...new Set(trades.value.filter((t) => t.toToken === mint).map((t) => t.trader))];
+    // A buy of this token is any trade that ends in it. The biggest buyers
+    // come first, so the holder picked is likely to hold the size asked for.
+    const bought = new Map<string, number>();
+    for (const t of trades.value) {
+      if (t.toToken === mint) bought.set(t.trader, (bought.get(t.trader) ?? 0) + t.volumeUsd);
+    }
+    const buyers = [...bought].sort((a, b) => b[1] - a[1]).map(([trader]) => trader);
     if (buyers.length === 0) return gap("no_recent_buyers", `no buys in the last ${trades.value.length} trades`);
 
     const candidates = buyers.slice(0, MAX_CANDIDATES);
