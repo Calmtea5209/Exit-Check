@@ -1,0 +1,8 @@
+{
+ "jsonrpc": "2.0",
+ "error": {
+  "code": -32602,
+  "message": "failed to deserialize transaction"
+ },
+ "id": 1
+}
