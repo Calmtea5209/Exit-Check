@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { TokenSim } from "@/domain/simResult";
-import { count, shortMint, sol, usd, usdAmount } from "@/lib/format";
+import { count, shortMint, sol, usdAmount } from "@/lib/format";
 import { SIM_GAP_TEXT, solscanAccount } from "@/lib/simCopy";
 import { Bar } from "@/components/Skeleton";
 
@@ -59,7 +59,7 @@ async function SimResult({ sim: pending }: { sim: Promise<TokenSim> }) {
         }
       >
         <b className="font-bold text-danger">The sell transaction fails on mainnet.</b> This token may not be sellable.
-        A real holder tried to sell {usd(usdApprox)} worth and the transaction reverted. Simulated, nothing sent.
+        A real holder tried to sell {usdAmount(usdApprox)} worth and the transaction reverted. Simulated, nothing sent.
       </Row>
     );
   }
@@ -74,7 +74,7 @@ async function SimResult({ sim: pending }: { sim: Promise<TokenSim> }) {
       }
     >
       <b className="font-bold text-ink">Mainnet simulation:</b> a real holder selling{" "}
-      <b className="num font-bold text-ink">{usd(usdApprox)}</b> worth right now would receive{" "}
+      <b className="num font-bold text-ink">{usdAmount(usdApprox)}</b> worth right now would receive{" "}
       <b className="num font-bold text-ink">{sol(sim.solOut)}</b>{" "}
       <span className="num">
         (≈{usdAmount(sim.solOut * solUsd)}, quote {sol(sim.quotedSolOut)})
