@@ -4,15 +4,23 @@ See what you would get back from a Solana long-tail token before you buy it.
 
 Exit Check quotes the buy and the sell at your size. Then it simulates the sell on Solana mainnet as a real holder of the token. You see what a sale returns, not what a dashboard says the position is worth.
 
-[Live demo](https://exit-check-gules.vercel.app) · [3-minute video](VIDEO_URL)
+[Live demo](https://exit-check-gules.vercel.app) · [2-minute video](VIDEO_URL)
+
+Try it on the live site. Each page runs a fresh scan, so its numbers differ from the ones in this README.
+
+- [The trader wallet below](https://exit-check-gules.vercel.app/w/5JTAL2eenHvPTCjS2FXkWTTCj1PZw3rViZrqeiFD3XDi): CoinGecko value against what a sale returns
+- [TENEO at $1,000](https://exit-check-gules.vercel.app/t/9TgEPgYkzwYHfm4fE7wuuYCqg5pAtKnb1dpq9pLgPCZZ?usd=1000): high exit risk
+- [JUP at $5,000](https://exit-check-gules.vercel.app/t/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?usd=5000): exit looks clear
+- [A frozen PYUSD account](https://exit-check-gules.vercel.app/w/DJRmhVBQ5UBDzHk2X3imBb4TwevZWVfG8T4FCjbyhLcY): the sell reverts on mainnet
+- [Search "TENEO"](https://exit-check-gules.vercel.app/search?q=TENEO): 19 tokens share the name
 
 ![Wallet page for 5JTA…3XDi. CoinGecko values its 35 positions at $408,468. A simulated mainnet sale of the 5 largest returns $2,405.](docs/screenshots/wallet-page.png)
 
-## The problem in one number
+## The problem in two numbers
 
-**Volume is not depth.** At 06:36 UTC on 2026-12-13, the pools of TENEO (`9TgE…PCZZ`) held $59.7k. By 14:25 UTC they held 6 cents. CoinGecko still showed $8.2M of 24-hour volume and a price of $0.00017. A real holder selling $1,000 of TENEO at that price receives 0.00027 SOL in a mainnet simulation, about 2 cents.
+**Volume is not depth.** At 06:36 UTC on 2026-12-13, the pools of [TENEO (`9TgE…PCZZ`)](https://exit-check-gules.vercel.app/t/9TgEPgYkzwYHfm4fE7wuuYCqg5pAtKnb1dpq9pLgPCZZ?usd=1000) held $59.7k. By 14:25 UTC they held 6 cents. CoinGecko still showed $8.2M of 24-hour volume and a price of $0.00017. A real holder selling $1,000 of TENEO at that price receives 0.00027 SOL in a mainnet simulation, about 2 cents.
 
-**A price is not an exit.** At 14:25 UTC on 2026-12-13, the trader wallet `5JTAL2eenHvPTCjS2FXkWTTCj1PZw3rViZrqeiFD3XDi` held 35 positions that CoinGecko valued at $408,468. A simulated mainnet sale of the 5 largest returns 41.90 SOL, about $2,405. CoinGecko values those 5 at $404,351. Four of the 5 carry the name TENEO or TOWN, but none is the liquid token of that name. CoinGecko values the 4 at $401,694 combined, $392,213 of it the TENEO above. A simulated sale of all 4 returns about 3 cents.
+**A price is not an exit.** At 14:25 UTC on 2026-12-13, the trader wallet `5JTAL2eenHvPTCjS2FXkWTTCj1PZw3rViZrqeiFD3XDi` held 35 positions that CoinGecko valued at $408,468. A simulated mainnet sale of the 5 largest returns 41.90 SOL, about $2,405. CoinGecko values those 5 at $404,351. Four of the 5 are named TENEO or TOWN and have almost no pool depth behind them. CoinGecko values the 4 at $401,694 combined, $392,213 of it the TENEO above. A simulated sale of all 4 returns about 3 cents.
 
 ## What it does
 
@@ -34,7 +42,7 @@ Exit Check quotes the buy and the sell at your size. Then it simulates the sell 
 
 ## How it uses CoinGecko
 
-All market data comes from the CoinGecko onchain API. A long-tail token usually trades only in DEX pools, so the useful facts live there. Exit Check reads the per-pool depth, the unique buyers and sellers, the holder distribution, and the honeypot field. Search matters because long-tail names collide.
+All market data comes from the CoinGecko onchain API. A long-tail token usually trades only in DEX pools, so the useful facts live there. Exit Check reads the per-pool depth, the unique buyers and sellers, the top-10 holder share, and the honeypot field. Search matters because long-tail names collide.
 
 All paths start with `https://api.coingecko.com/api/v3/onchain`.
 
@@ -42,7 +50,7 @@ All paths start with `https://api.coingecko.com/api/v3/onchain`.
 |---|---|---|
 | `/networks/solana/tokens/{mint}/info` | Name, symbol, image, and decimals. Honeypot flag (`yes`, `no`, or unknown). Mint authority and freeze authority. Top-10 holder share. | Token page: verdict, **Market check** (top 10 holders, honeypot, authorities) |
 | `/networks/solana/tokens/{mint}/pools` | Reserve, 24h volume, buys, sells, unique buyers, and unique sellers for each pool. Summed into total depth and turnover (volume ÷ depth). | Token page: **24h volume ÷ depth**, **Pool depth**, **Buyers / sellers 24h**, verdict rules |
-| `/networks/solana/pools/{pool}/trades` | Recent buyers in the deepest pool. Each one is a candidate holder for the simulation. | Token page: mainnet simulation row and its holder link |
+| `/networks/solana/pools/{pool}/trades` | Recent buyers in the deepest pool. The 6 who bought the most are the candidate holders for the simulation. | Token page: mainnet simulation row and its holder link |
 | `/networks/solana/tokens/multi/{mints}` | Price and total reserve for up to 30 mints per call | Wallet page: **CoinGecko value**, **Liquidity**. Search page: names and images |
 | `/search/pools?query={q}&network=solana` | Every pool that matches a name, grouped into one row per mint and sorted by depth | Search page: "19 different tokens use this name" |
 
