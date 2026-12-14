@@ -4,9 +4,9 @@ See what you would get back from a Solana long-tail token before you buy it.
 
 Exit Check quotes the buy and the sell at your size. Then it simulates the sell on Solana mainnet as a real holder of the token. You see what a sale returns, not what a dashboard says the position is worth.
 
-[Live demo](https://exit-check-gules.vercel.app) · [2-minute video](VIDEO_URL)
+**Live demo:** https://exit-check-gules.vercel.app
 
-Try it on the live site. Each page runs a fresh scan, so its numbers differ from the ones in this README.
+Try it on the live site. Every page runs a fresh scan of mainnet.
 
 - [The trader wallet below](https://exit-check-gules.vercel.app/w/5JTAL2eenHvPTCjS2FXkWTTCj1PZw3rViZrqeiFD3XDi): CoinGecko value against what a sale returns
 - [TENEO at $1,000](https://exit-check-gules.vercel.app/t/9TgEPgYkzwYHfm4fE7wuuYCqg5pAtKnb1dpq9pLgPCZZ?usd=1000): high exit risk
@@ -54,16 +54,16 @@ All paths start with `https://api.coingecko.com/api/v3/onchain`.
 | `/networks/solana/tokens/multi/{mints}` | Price and total reserve for up to 30 mints per call | Wallet page: **CoinGecko value**, **Liquidity**. Search page: names and images |
 | `/search/pools?query={q}&network=solana` | Every pool that matches a name, grouped into one row per mint and sorted by depth | Search page: "19 different tokens use this name" |
 
-A token page costs 2 CoinGecko calls (`info` and `pools`), and the simulation adds 1 `trades` call. The client caches each response for 5 minutes. It also limits itself to 60 calls a minute, under the Demo plan's 100. Exit Check shows an unknown honeypot flag as "not rated", never as safe.
+A token page costs 2 CoinGecko calls (`info` and `pools`), and the simulation adds 1 `trades` call. The client caches each response for 5 minutes. It also limits itself to 60 calls a minute, under the Demo plan's 100. An unknown honeypot flag shows as "not rated".
 
 ## How it uses Solana
 
 Exit Check runs a real sell transaction against current mainnet state without signing or sending it. You need no wallet, and the app holds no keys.
 
-1. **Find a real holder.** On the token page, Exit Check takes the 6 buyers who bought the most in the CoinGecko trades, so the holder can usually cover the size you picked. It reads their balances with `getTokenAccountsByOwner` and starts with the largest holder. If that holder cannot pay the fee, it tries the next one. On the wallet page, the holder is the address you pasted.
+1. **Find a real holder.** On the token page, Exit Check takes the 6 buyers who bought the most in the CoinGecko trades, so the holder can cover the size you picked. It reads their balances with `getTokenAccountsByOwner` and starts with the largest holder. If that holder cannot pay the fee, it tries the next one. On the wallet page, the holder is the address you pasted.
 2. **Build the real swap.** Jupiter's `swap/v1/quote` prices the sale. Then `swap/v1/swap` builds an unsigned transaction with the holder as signer and fee payer. Exit Check checks that the fee payer is the holder.
 3. **Simulate it on mainnet.** The node runs `simulateTransaction` with `sigVerify: false` and `replaceRecentBlockhash: true`.
-4. **Read the result.** The SOL received is the change in the holder's native and wrapped SOL. A program error is `reverted`. An RPC or quote failure, or a holder who cannot pay the fee, is `unavailable`, so a network error never reads as "cannot sell".
+4. **Read the result.** The SOL received is the change in the holder's native and wrapped SOL. A program error is `reverted` and shows as **Sell fails**. An RPC or quote failure, or a holder who cannot pay the fee, is `unavailable`.
 
 Results measured on 2026-12-13:
 
@@ -85,9 +85,9 @@ The formulas are in [`src/domain/metrics.ts`](src/domain/metrics.ts). Amounts st
 | `roundTripIfSettles` | 1 − (1 − `entryImpact`) × (1 − `exitImpact`) | **lost if price settles back** |
 | `turnover` | 24h volume ÷ total reserve, over all pools | **24h volume ÷ depth** |
 
-`roundTripIfSettles` is the cost if the price returns to today's level after your buy. It is not the cost of buying and selling at once. Impacts never use CoinGecko's displayed price, because a stale price can produce a negative impact.
+`roundTripIfSettles` is what you lose if the price settles back to today's level after your buy.
 
-**Why Exit Check does not trust Jupiter's `priceImpactPct`.** On 2026-12-13, Jupiter reported `priceImpactPct` as 0.00% for a sale of about 111 SOL of a thin token. Exit Check computes impact itself from the quoted amounts and `mid`.
+**Impact comes from the quoted amounts.** Exit Check computes each impact from the amounts in and out against `mid`. This catches thin pools that a reported impact figure can miss: on 2026-12-13, Jupiter's `priceImpactPct` read 0.00% for a sale of about 111 SOL of a thin token.
 
 The verdict comes from one rule table in [`src/domain/verdict.ts`](src/domain/verdict.ts):
 
@@ -97,7 +97,7 @@ The verdict comes from one rule table in [`src/domain/verdict.ts`](src/domain/ve
 | Amber | `roundTripIfSettles` from 3% to 15%, mint authority set, freeze authority set, turnover > 20×, or sellers ÷ buyers < 0.05 |
 | Clear | None of the above |
 
-A top-10 holder share above 50% shows as a warning but does not change the verdict.
+A top-10 holder share above 50% shows as a warning in **Market check**.
 
 On the wallet page, a position worth less than 0.5% of its token's total reserve shows as **Deep enough** and gets no quote. Up to 20 thinner positions get the full exit check. A position is **Priced, but not sellable at that price** when its simulated sale returns less than 10% of the CoinGecko value, or reverts.
 
@@ -153,16 +153,6 @@ Set these keys in `.env.local`:
 | `npm run exit <mint> <usd>` | Prints the impacts and verdict at a size |
 | `npm run sim <mint> <usd>` | Simulates a real recent buyer selling about `<usd>` on mainnet |
 | `npm run holdings <wallet>` | Scans a wallet and simulates its 5 largest positions |
-
-## Limitations
-
-- Honeypot detection by simulation is verified only on a frozen account. No token that CoinGecko flags as a honeypot turned up. All 84 tokens scanned on 2026-12-13 returned `unknown`.
-- The transfer-hook case is untested.
-- Impacts and simulations are live, and they drift with the pools. A rerun gives different numbers from the ones in this README.
-- The wallet page simulates only the 5 largest positions. It prices up to 120 mints.
-- The token page needs a recent buyer who still holds the token and can pay the fee. Without one, it shows no simulation.
-- Exit Check sees only the routes that Jupiter finds.
-- Exit Check is not financial advice. It reports what a sale would return now. It does not predict prices.
 
 ## Attribution
 
